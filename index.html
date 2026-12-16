@@ -7,86 +7,105 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Main Event">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#1b2029">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Main Event Booker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0d12;--card:#151922;--card2:#1c2130;--line:#262c3b;--text:#eef1f7;--mute:#8b93a7;--acc:#e11d2e;--gold:#f5c542;--good:#22c55e;--blue:#60a5fa}
+:root{--bg:#1b2029;--card:#232934;--card2:#2c3340;--line:#394151;--text:#f2efe8;--mute:#a3aab7;--gold:#d9b44a;--gold2:#f0d27a;--acc:#d9b44a;--red:#cf3d46;--good:#55c287;--blue:#79a3f2;
+ --disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:"Barlow",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
-body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
-.logo{font-weight:900;letter-spacing:.08em;font-style:italic;font-size:17px;white-space:nowrap}
-.logo b{color:var(--acc)}
-.hdate{flex:1;text-align:right;color:var(--mute);font-size:12px;line-height:1.25}
-.icon{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;width:38px;height:38px;font-size:17px;flex:none}
-main{padding:14px 16px;max-width:760px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(15,18,25,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;background:none;border:0;color:var(--mute);padding:8px 0 6px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
-nav button span{font-size:20px;opacity:.55}
-nav button.on{color:var(--text)}nav button.on span{opacity:1}
-h2{font-size:21px;margin:4px 0 12px}
-h3{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:22px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.hero{background:linear-gradient(135deg,#2a0c13,#151922 65%)}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--body)}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:rgba(27,32,41,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font:700 21px/1 var(--disp);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+.logo svg{flex:none}
+.logo b{font-weight:700;color:inherit}
+.hdate{flex:1;text-align:right;color:var(--mute);font-size:12px;line-height:1.3}
+.icon{display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;width:38px;height:38px;flex:none}
+main{padding:16px 16px 20px;max-width:760px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(23,28,36,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;position:relative;background:none;border:0;color:var(--mute);padding:9px 0 7px;font:600 11.5px/1 var(--body);display:flex;flex-direction:column;align-items:center;gap:5px}
+nav button svg{width:22px;height:22px;opacity:.75}
+nav button.on{color:var(--text)}nav button.on svg{opacity:1;color:var(--gold)}
+nav button.on:before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;border-radius:2px;background:var(--gold)}
+h2{font:700 30px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.005em;margin:2px 0 14px}
+h3{font:600 17px/1.2 var(--disp);color:var(--mute);margin:24px 0 9px;letter-spacing:.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}
+.hero{background:var(--card);border-left:3px solid var(--gold)}
 .row{display:flex;align-items:center;gap:10px}
 .grow{flex:1;min-width:0}
-.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px;font-weight:650;font-size:14px;font-family:inherit}
-.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.s{padding:7px 10px;font-size:13px}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px}
+.btn.p{background:var(--gold);border-color:var(--gold);color:#1b2029;font-weight:700}
+.btn.s{padding:7px 11px;font-size:13px}
 .btn.g{background:none}
-.btn.danger{border-color:var(--acc);color:#ff8a8a;background:none}
+.btn.danger{border-color:rgba(207,61,70,.6);color:#f08a90;background:none}
 .btn:disabled{opacity:.4}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
-.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:650;font-family:inherit}
-.chip.on{color:#fff;background:var(--c,var(--acc));border-color:transparent}
-.badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--card2);color:var(--mute);letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
-.F{background:rgba(59,130,246,.2)!important;color:#8db8ff!important}.H{background:rgba(239,68,68,.2)!important;color:#ff9090!important}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+.chip.on{color:#fff;background:var(--c,var(--card2));border-color:transparent}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--mute);vertical-align:middle;white-space:nowrap}
+.F{background:rgba(121,163,242,.16)!important;color:#a9c4f7!important}.H{background:rgba(207,61,70,.18)!important;color:#f29aa0!important}
 .mute{color:var(--mute)}.sm{font-size:12.5px}
-.evrow{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.evrow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px}
 .bar{width:4px;align-self:stretch;border-radius:4px;background:var(--c)}
-.ttl{font-weight:700}
+.ttl{font:600 18px/1.2 var(--disp);letter-spacing:.005em}
+.evrow .sm{margin-top:1px}
+.ppv{display:inline-block;font:700 11px/1 var(--body);color:#1b2029;background:var(--gold);border-radius:4px;padding:3px 5px;margin-right:6px;vertical-align:2px}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meter{height:6px;background:var(--card2);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.meter{height:6px;background:var(--card2);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold)}
 .stars{color:var(--gold);font-weight:700}
-.match{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:8px}
-.vs{font-weight:700;font-size:15.5px}.win{color:var(--good)}
-.call{font-size:12.5px;color:#cfd5e3;margin-top:8px;border-left:3px solid var(--gold);padding:2px 0 2px 9px}
-.call.run{border-left-color:var(--blue)}
-.sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;border:1px solid var(--line);padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.match{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:9px}
+.match.main{border-color:rgba(217,180,74,.55);box-shadow:inset 0 3px 0 var(--gold)}
+.mtype{font-size:12.5px;color:var(--mute)}
+.mtype .me{color:var(--gold);font-weight:700;margin-right:6px}
+.vs{font:600 20px/1.2 var(--disp);letter-spacing:.005em}
+.vs .v{font:italic 700 14px/1 var(--disp);color:var(--gold);margin:0 5px}
+.win{color:var(--good)}
+.call{font-size:13px;color:#d9dde6;margin-top:9px;border-left:2px solid rgba(217,180,74,.7);padding:1px 0 1px 10px}
+.call .k{font-weight:700;color:var(--gold2);margin-right:4px}
+.call.run{border-left-color:var(--blue)}.call.run .k{color:var(--blue)}
+.sheet-wrap{position:fixed;inset:0;background:rgba(8,10,14,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
 .grab{width:40px;height:5px;background:var(--line);border-radius:3px;margin:-6px auto 10px}
-label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
-input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+label{display:block;font-size:12.5px;color:var(--mute);margin:11px 0 5px;font-weight:500}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 11px;font-size:16px;font-family:inherit}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3aab7' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
 input[type=color]{padding:2px;height:42px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:9px 15px;border-radius:999px;font-weight:650;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:#1b2029;padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
-.news{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.news{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .belt{color:var(--gold)}
-.big{font-size:22px;font-weight:800;line-height:1.2}
-.empty{color:var(--mute);text-align:center;padding:18px;font-size:14px}
-.beat{border-left:2px solid var(--line);padding:2px 0 10px 12px;position:relative;font-size:14px}
-.beat:before{content:"";position:absolute;left:-5px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
-.hint{font-size:12px;color:var(--mute);margin-top:6px}
-.li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.gi{display:inline-block;width:1.15em;height:.8em;vertical-align:-.05em}
+.big{font:700 26px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.005em}
+.empty{color:var(--mute);text-align:center;padding:20px;font-size:14px}
+.beat{border-left:2px solid var(--line);padding:2px 0 11px 13px;position:relative;font-size:14px}
+.beat:before{content:"";position:absolute;left:-5px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.hint{font-size:12.5px;color:var(--mute);margin-top:7px}
+.li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">MAIN EVENT <b>BOOKER</b></div>
+  <div class="logo"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="0" y="6" width="26" height="6" rx="2" fill="#8a6f24"/><path d="M6 3h14l3 6-3 6H6L3 9z" fill="#d9b44a"/><circle cx="13" cy="9" r="3.2" fill="#f0d27a"/></svg><span>Main Event Booker</span></div>
   <div class="hdate" id="hdate"></div>
-  <button class="icon" data-act="settings" aria-label="Settings">⚙︎</button>
+  <button class="icon" data-act="settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main id="view"></main>
 <nav>
-  <button data-act="tab" data-t="home"><span>🏠</span>Home</button>
-  <button data-act="tab" data-t="cal"><span>📅</span>Calendar</button>
-  <button data-act="tab" data-t="roster"><span>👥</span>Roster</button>
-  <button data-act="tab" data-t="stories"><span>📖</span>Stories</button>
-  <button data-act="tab" data-t="office"><span>💼</span>Office</button>
+  <button data-act="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-act="tab" data-t="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-act="tab" data-t="roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M15.5 4.8a3.4 3.4 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.6 5.2"/></svg>Roster</button>
+  <button data-act="tab" data-t="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8 7.5h7M8 11h5"/></svg>Stories</button>
+  <button data-act="tab" data-t="office"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12.5h18"/></svg>Office</button>
 </nav>
 <div id="sheetRoot"></div>
 <div id="toast"></div>
@@ -114,7 +133,7 @@ function dateOf(week,day=0){const d=new Date(START);d.setDate(d.getDate()+(week-
 const fmtD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const wkYear=w=>({y:2027+Math.floor((w-1)/52),wy:((w-1)%52)+1});
 const starStr=s=>s==null?'—':'★ '+Number(s).toFixed(2).replace(/0$/,'').replace(/\.0$/,'');
-const momArrow=m=>m>25?'🔥':m>5?'↗︎':m<-25?'🧊':m<-5?'↘︎':'→';
+const momArrow=m=>m>25?'Hot':m>5?'Rising':m<-25?'Cold':m<-5?'Cooling':'Steady';
 const short=n=>String(n).replace(/ Championship$/,'');
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1127,7 +1146,7 @@ function quickSim(m,ev){
 // WWE 2K26 Universe promo types
 const PROMO_TYPES=['Self-Promo','Call-Out / Interrupt','Open Challenge','Post-Match Interview'];
 const PROMO_OUT={'Self-Promo':['Self-imposed challenge','Heel turn','Face turn','Division change'],'Call-Out / Interrupt':['Pick the match type','Title challenge for the next PLE','Accept a title challenge for the next PLE'],'Open Challenge':['Spontaneous title defense'],'Post-Match Interview':['Issue a title challenge','#1 contender talk','Division change']};
-function promoLine(m){const p=m.promo;if(!p)return '';return `🎤 In 2K pick <b>${esc(p.kind)}</b>${p.out?` → ${esc(p.out)}`:''}`}
+function promoLine(m){const p=m.promo;if(!p)return '';return `<span class="k">Promo</span><b>${esc(p.kind)}</b>${p.out?`: ${esc(p.out)}`:''}`}
 function pmiFor(m,ev){// post-match interview: winner speaks, loser interrupts
  const a=W(m.sides[0][0]),b=W(m.sides[1]?.[0]);if(!a||!b)return null;
  const t=m.titleId&&TI(m.titleId),s=m.storyId&&ST(m.storyId)||m.link&&ST(m.link);
@@ -1400,7 +1419,7 @@ function vLibrary(){
  <div class="chips">${[['ready','Downloaded'],['want','Want list'],['review','To review'],['active','Active'],['rejected','Rejected']].map(([k,l])=>chip(UI.ls===k,'ls',k,`${l} ${cnt[k]||0}`)).join('')}</div>
  <div class="chips">${orgs.map(o=>chip(UI.lo===o,'lo',o,o==='all'?'All':esc(o))).join('')}</div>
  <input id="libQ" placeholder="Search ${isT?'teams or members':'name or version'}" value="${esc(UI.lq)}" oninput="libSearch(this.value)">
- <div class="btns" style="margin:10px 0"><button class="btn s" data-act="libImportOpen">⬆︎ Import from Sheet</button><button class="btn s" data-act="libAdd">+ Add to library</button>${UI.ls==='review'&&shown.length?`<button class="btn s" data-act="libAll" data-v="want">★ Add all ${shown.length} to Want list</button>`:''}${UI.ls==='want'&&shown.length?`<button class="btn s" data-act="libAll" data-v="yes">⬇ Mark all ${shown.length} downloaded</button>`:''}${UI.ls==='ready'&&shown.length?`<button class="btn s p" data-act="libActivateAll">⚡ Activate all ${shown.length} to suggested homes</button>`:''}</div>`;
+ <div class="btns" style="margin:10px 0"><button class="btn s" data-act="libImportOpen">Import from Sheet</button><button class="btn s" data-act="libAdd">+ Add to library</button>${UI.ls==='review'&&shown.length?`<button class="btn s" data-act="libAll" data-v="want">★ Add all ${shown.length} to Want list</button>`:''}${UI.ls==='want'&&shown.length?`<button class="btn s" data-act="libAll" data-v="yes">⬇ Mark all ${shown.length} downloaded</button>`:''}${UI.ls==='ready'&&shown.length?`<button class="btn s p" data-act="libActivateAll">⚡ Activate all ${shown.length} to suggested homes</button>`:''}</div>`;
  if(UI.ls==='ready'&&!shown.length)h+=`<div class="empty">Nothing waiting to activate. When you download someone from Community Creations, find them in <b>Want list</b> or <b>To review</b> and tap ⬇ Downloaded — or send me the list.</div>`;
  if(UI.ls==='want'&&shown.length)h+=`<div class="hint" style="margin-bottom:8px">Your Community Creations shopping list. Search 2K for these, download them, then tap ⬇ Downloaded.</div>`;
  h+=shown.slice(0,250).map(e=>{
@@ -1421,12 +1440,13 @@ function libSearch(v){UI.lq=v;clearTimeout(window._lq);window._lq=setTimeout(()=
 const sheetHead=(t,sub='')=>`<div class="row" style="margin-bottom:8px"><div class="grow">${sub?`<div class="sm mute">${sub}</div>`:''}<div class="big">${t}</div></div><button class="icon" data-act="close">✕</button></div>`;
 const pBadge=p=>`<span class="badge" style="background:${P(p)?.color||'#333'};color:#fff">${esc(P(p)?.name||'NEWS')}</span>`;
 const newsRow=n=>`<div class="news">${pBadge(n.p)} ${esc(n.t)} <span class="mute sm">· Wk ${wkYear(n.w).wy}</span></div>`;
-const tIcon=t=>t.tier===4?'💼':'🏆';
+const BELT_I='<svg class="gi" viewBox="0 0 26 18" aria-hidden="true"><path d="M6 3h14l3 6-3 6H6L3 9z" fill="#d9b44a"/><circle cx="13" cy="9" r="3" fill="#f0d27a"/></svg>',CASE_I='<svg class="gi" viewBox="0 0 24 18" aria-hidden="true"><rect x="2" y="5" width="20" height="12" rx="2" fill="#d9b44a"/><path d="M8 5V3h8v2" fill="none" stroke="#d9b44a" stroke-width="2"/></svg>';
+const tIcon=t=>t.tier===4?CASE_I:BELT_I;
 function evRow(ev){
  const p=P(ev.promo);if(!p)return '';
  const done=ev.matches.filter(m=>m.result).length;
  const st=ev.played?`<span class="stars">${starStr(ev.rating)}</span>`:ev.matches.length?`<span class="sm">${done?done+'/':''}${ev.matches.length} ${done?'done':'booked'}</span>`:`<span class="sm mute">${S.modes[ev.promo]==='user'?'Needs card':'AI'}</span>`;
- return `<div class="evrow" data-act="openEvent" data-id="${ev.id}"><div class="bar" style="--c:${p.color}"></div><div class="grow"><div class="ttl ell">${ev.type==='ppv'?'⭐ ':''}${esc(ev.name)}${ev.type==='ppv'&&FMT_SHORT[fmtOf(ev)]&&!new RegExp(FMT_SHORT[fmtOf(ev)].replace(/"/g,''),'i').test(ev.name)?` <span class="sm mute">· ${FMT_SHORT[fmtOf(ev)]}</span>`:''}${ev.type!=='ppv'&&ev.showId&&showTier(ev)==='minor'?' <span class="sm mute">· minor</span>':''}</div><div class="sm mute">${esc(p.name)} · ${fmtD(dateOf(ev.week,ev.day))}</div></div>${st}</div>`;
+ return `<div class="evrow" data-act="openEvent" data-id="${ev.id}"><div class="bar" style="--c:${p.color}"></div><div class="grow"><div class="ttl ell">${ev.type==='ppv'?'<span class="ppv">PPV</span>':''}${esc(ev.name)}${ev.type==='ppv'&&FMT_SHORT[fmtOf(ev)]&&!new RegExp(FMT_SHORT[fmtOf(ev)].replace(/"/g,''),'i').test(ev.name)?` <span class="sm mute">· ${FMT_SHORT[fmtOf(ev)]}</span>`:''}${ev.type!=='ppv'&&ev.showId&&showTier(ev)==='minor'?' <span class="sm mute">· minor</span>':''}</div><div class="sm mute">${esc(p.name)} · ${fmtD(dateOf(ev.week,ev.day))}</div></div>${st}</div>`;
 }
 function promoChips(fa){
  if(UI.f!=='fa'&&!P(UI.f))UI.f=PROMOS[0]?.id;
@@ -1437,7 +1457,7 @@ function vHome(){
  const pend=evs.filter(e=>!e.played&&S.modes[e.promo]==='user').length;
  const {y,wy}=wkYear(S.week);
  let h=oldLayout()?`<div class="card" style="border:1px solid #d98e04"><b>Your universe is on the old layout</b><div class="sm" style="margin:6px 0 10px">It was started before WWF, Thunder, Heat and the current AEW setup existed. It still runs WWE with NXT as a brand, AEW with Collision, and WCW with only Nitro. Rebuild it to get the new promotions, shows, belts and divisions. Your library approvals, activated downloads, added wrestlers and settings carry over. Results and storylines from the old universe start over.</div><button class="btn p" data-act="rebuildLayout">Rebuild on the new layout</button></div>`:'';
- h+=`<div class="card hero"><div class="mute sm">YEAR ${y-2026} · WEEK ${wy}</div><div class="big">${fmtD(dateOf(S.week))} – ${fmtD(dateOf(S.week,6))}</div>
+ h+=`<div class="card hero"><div class="mute sm">Year ${y-2026}, week ${wy}</div><div class="big">${fmtD(dateOf(S.week))} – ${fmtD(dateOf(S.week,6))}</div>
  <div class="btns" style="margin-top:12px"><button class="btn p" data-act="advance">Advance week ▸</button></div>
  ${pend?`<div class="sm mute" style="margin-top:8px">${pend} of your show${pend>1?'s':''} still need${pend>1?'':'s'} a card or results.</div>`:''}</div>
  <h3>This week</h3>${evs.map(evRow).join('')||'<div class="empty">No shows this week</div>'}<h3>Champions</h3>`;
@@ -1448,7 +1468,7 @@ function vHome(){
 function vCal(){
  const f=UI.cf;if(f!=='all'&&!P(f))UI.cf='all';
  let h=`<div class="row"><h2 class="grow">Calendar</h2></div>
- <div class="btns" style="margin-bottom:12px"><button class="btn s" data-act="shows">📺 Shows & PPVs</button><button class="btn s" data-act="addEvent">+ One-off event</button></div>
+ <div class="btns" style="margin-bottom:12px"><button class="btn s" data-act="shows">Shows & PPVs</button><button class="btn s" data-act="addEvent">+ One-off event</button></div>
  <div class="chips"><button class="chip ${UI.cf==='all'?'on':''}" data-act="cf" data-v="all">All</button>${PROMOS.map(p=>`<button class="chip ${UI.cf===p.id?'on':''}" style="--c:${p.color}" data-act="cf" data-v="${p.id}">${esc(p.name)}</button>`).join('')}<button class="chip ${UI.past?'on':''}" style="--c:#555" data-act="past">Past results</button></div>`;
  const from=UI.past?Math.max(1,S.week-8):S.week,to=UI.past?S.week-1:S.week+11;
  if(UI.past&&S.week===1)h+='<div class="empty">No past weeks yet.</div>';
@@ -1461,12 +1481,12 @@ function vCal(){
 }
 function wRow(w){
  const ch=heldAll(w.id),tm=S.teams.find(t=>t.members.includes(w.id));
- return `<div class="evrow" data-act="openW" data-id="${w.id}"><div class="grow"><div class="ttl ell">${ch.length?`<span class="belt">${ch.map(tIcon).join('')}</span> `:''}${esc(w.name)} <span class="badge ${w.align}">${w.align==='F'?'FACE':'HEEL'}</span>${w.status==='injured'?` <span class="badge H">${w.away?'AWAY':'INJ'} ${w.inj}w</span>`:''}${w.tagOnly?' <span class="badge">TAG</span>':''}${w.src?` <span class="badge">${esc(w.src)}</span>`:''}</div>
- <div class="sm mute ell">OVR ${w.ovr} · POP ${Math.round(w.pop)} · ${momArrow(w.mom)} · ${w.w}-${w.l}${w.promo&&divOk(w)?' · '+esc(divName(TI(w.div)))+' div'+(w.divLock?' 📌':''):''}${tm?' · '+esc(tm.name):''}${w.promo?` · ${w.contract.exp-S.week}w left`:` · asks ${fmtM(ask(w))}`}</div></div></div>`;
+ return `<div class="evrow" data-act="openW" data-id="${w.id}"><div class="grow"><div class="ttl ell">${ch.length?`<span class="belt">${ch.map(tIcon).join('')}</span> `:''}${esc(w.name)} <span class="badge ${w.align}">${w.align==='F'?'Face':'Heel'}</span>${w.status==='injured'?` <span class="badge H">${w.away?'Away':'Injured'} ${w.inj}w</span>`:''}${w.tagOnly?' <span class="badge">TAG</span>':''}${w.src?` <span class="badge">${esc(w.src)}</span>`:''}</div>
+ <div class="sm mute ell">OVR ${w.ovr} · POP ${Math.round(w.pop)} · ${momArrow(w.mom)} · ${w.w}-${w.l}${w.promo&&divOk(w)?' · '+esc(divName(TI(w.div)))+' div'+(w.divLock?' (pinned)':''):''}${tm?' · '+esc(tm.name):''}${w.promo?` · ${w.contract.exp-S.week}w left`:` · asks ${fmtM(ask(w))}`}</div></div></div>`;
 }
 function vRoster(){
  const seg=UI.rv;if(seg!=='roster'&&seg!=='library'&&UI.f==='fa')UI.f=PROMOS[0].id;
- let h=`<div class="chips">${[['roster','Roster'],['divs','Divisions'],['teams','Teams'],['titles','Titles'],['library','📚 Library']].map(([k,l])=>`<button class="chip ${seg===k?'on':''}" style="--c:#fff;${seg===k?'color:#000':''}" data-act="rv" data-v="${k}">${l}</button>`).join('')}</div>${seg==='library'?'':promoChips(seg==='roster')}`;
+ let h=`<div class="chips">${[['roster','Roster'],['divs','Divisions'],['teams','Teams'],['titles','Titles'],['library','Library']].map(([k,l])=>`<button class="chip ${seg===k?'on':''}" style="--c:#fff;${seg===k?'color:#000':''}" data-act="rv" data-v="${k}">${l}</button>`).join('')}</div>${seg==='library'?'':promoChips(seg==='roster')}`;
  if(seg==='library')return h+vLibrary();
  if(seg==='roster'){
   h+=`<div class="btns" style="margin-bottom:6px"><button class="btn s" data-act="newW">+ Add wrestler</button><button class="btn s" data-act="bulk">Bulk add (downloads)</button></div>`;
@@ -1481,7 +1501,7 @@ function vRoster(){
   ds.forEach(t=>{const l=S.wrestlers.filter(w=>w.promo===UI.f&&w.div===t.id&&singlesOk(w)).sort((a,b)=>star(b)-star(a));
    h+=`<h3>${tIcon(t)} ${esc(divName(t))} division (${l.length})</h3><div class="sm mute" style="margin:-4px 0 6px">Champion: ${esc(holderLabel(t))}${t.holder?` · ${S.week-t.since} wks`:''}</div>`+(l.map(wRow).join('')||'<div class="empty">Nobody here yet</div>')});
   if(tg){const ts=S.teams.filter(x=>teamPromo(x)===UI.f&&x.members.length===2).sort((a,b)=>teamStar(b)-teamStar(a));
-   h+=`<h3>🏆 Tag team division (${ts.length} teams)</h3><div class="sm mute" style="margin:-4px 0 6px">Champions: ${esc(holderLabel(tg))}</div>`+(ts.map(x=>`<div class="evrow" data-act="openTeam" data-id="${x.id}"><div class="grow"><div class="ttl ell">${S.titles.some(z=>z.holder===x.id)?'<span class="belt">🏆</span> ':''}${esc(x.name)}</div><div class="sm mute ell">${x.members.map(i=>esc(W(i)?.name)).join(' & ')} · ${x.w}-${x.l}</div></div></div>`).join('')||'<div class="empty">No tag teams</div>')}
+   h+=`<h3>${BELT_I} Tag team division (${ts.length} teams)</h3><div class="sm mute" style="margin:-4px 0 6px">Champions: ${esc(holderLabel(tg))}</div>`+(ts.map(x=>`<div class="evrow" data-act="openTeam" data-id="${x.id}"><div class="grow"><div class="ttl ell">${S.titles.some(z=>z.holder===x.id)?'<span class="belt">'+BELT_I+'</span> ':''}${esc(x.name)}</div><div class="sm mute ell">${x.members.map(i=>esc(W(i)?.name)).join(' & ')} · ${x.w}-${x.l}</div></div></div>`).join('')||'<div class="empty">No tag teams</div>')}
   const ex=S.titles.filter(t=>t.promo===UI.f&&!t.div&&t.tier<4);
   if(ex.length)h+=`<h3>Defended-only belts</h3><div class="sm mute" style="margin:-4px 0 6px">Not a division. Anyone outside the main event can challenge, and they pop up as open challenges on TV.</div>`+ex.map(t=>`<div class="evrow" data-act="openTitle" data-id="${t.id}"><div class="grow"><div class="ttl ell"><span class="belt">${tIcon(t)}</span> ${esc(t.name)}</div><div class="sm mute ell">${esc(holderLabel(t))}${t.holder?` · ${S.week-t.since} wks`:''}</div></div></div>`).join('');
   const un=S.wrestlers.filter(w=>w.promo===UI.f&&canWrestle(w)&&!divOk(w));if(un.length)h+=`<h3>No division yet</h3>`+un.map(wRow).join('');
@@ -1489,7 +1509,7 @@ function vRoster(){
  }else if(seg==='teams'){
   h+=`<div class="btns" style="margin-bottom:6px"><button class="btn s" data-act="newTeam">+ New team / faction</button></div>`;
   const l=S.teams.filter(t=>teamPromo(t)===UI.f);
-  const row=t=>{const champ=S.titles.find(x=>x.holder===t.id);return `<div class="evrow" data-act="openTeam" data-id="${t.id}"><div class="grow"><div class="ttl ell">${champ?'<span class="belt">🏆</span> ':''}${esc(t.name)} ${t.members.length>2?'<span class="badge">FACTION</span>':''}${t.together===false?' <span class="badge">SPLIT DEALS</span>':''}</div><div class="sm mute ell">${t.members.map(i=>esc(W(i)?.name)).join(' & ')} · ${esc(brandName(W(t.members[0])?.brand))} · ${t.w}-${t.l}</div></div></div>`};
+  const row=t=>{const champ=S.titles.find(x=>x.holder===t.id);return `<div class="evrow" data-act="openTeam" data-id="${t.id}"><div class="grow"><div class="ttl ell">${champ?'<span class="belt">'+BELT_I+'</span> ':''}${esc(t.name)} ${t.members.length>2?'<span class="badge">Faction</span>':''}${t.together===false?' <span class="badge">Split deals</span>':''}</div><div class="sm mute ell">${t.members.map(i=>esc(W(i)?.name)).join(' & ')} · ${esc(brandName(W(t.members[0])?.brand))} · ${t.w}-${t.l}</div></div></div>`};
   h+=l.map(row).join('')||'<div class="empty">No teams yet</div>';
   const fa=S.teams.filter(t=>t.members.every(i=>!W(i)?.promo));if(fa.length)h+=`<h3>Free-agent teams</h3>`+fa.map(row).join('');
   const broken=S.teams.filter(t=>!teamPromo(t)&&!t.members.every(i=>!W(i)?.promo));
@@ -1504,9 +1524,9 @@ function stageName(s){const e=EV(s.payoffId);if(!e)return '—';const r=e.week-S
 function vStories(){
  if(UI.f==='fa'||!P(UI.f))UI.f=PROMOS[0].id;
  const act=S.stories.filter(s=>s.promo===UI.f&&s.status==='active'),done=S.stories.filter(s=>s.promo===UI.f&&s.status!=='active').slice(-12).reverse();
- let h=`<h2>Storylines</h2>${promoChips(false)}<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="pitch">🤖 AI pitch</button><button class="btn" data-act="newStory">+ Write your own</button></div>`;
+ let h=`<h2>Storylines</h2>${promoChips(false)}<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="pitch">Pitch a storyline</button><button class="btn" data-act="newStory">+ Write your own</button></div>`;
  h+=act.map(s=>{const e=EV(s.payoffId),lb=s.beats[s.beats.length-1];
-  return `<div class="card" data-act="openStory" data-id="${s.id}"><div class="row"><div class="grow"><div class="ttl">${s.titleId?'<span class="belt">🏆</span> ':''}${esc(s.name)}</div><div class="sm mute">${esc((ARCH[s.arch]||ARCH.grudge).n)} · ${esc(brandName(s.brand))} · ${stageName(s)} · → ${e?esc(e.name)+' ('+fmtD(dateOf(e.week,e.day))+')':'TBD'}</div></div><div class="stars">${Math.round(s.heat)}🔥</div></div>
+  return `<div class="card" data-act="openStory" data-id="${s.id}"><div class="row"><div class="grow"><div class="ttl">${s.titleId?'<span class="belt">'+BELT_I+'</span> ':''}${esc(s.name)}</div><div class="sm mute">${esc((ARCH[s.arch]||ARCH.grudge).n)} · ${esc(brandName(s.brand))} · ${stageName(s)} · ${e?esc(e.name)+' ('+fmtD(dateOf(e.week,e.day))+')':'TBD'}</div></div><div class="stars" style="text-align:right;line-height:1.05">${Math.round(s.heat)}<div class="sm mute" style="font-weight:500">heat</div></div></div>
   <div class="meter" style="margin-top:8px"><i style="width:${s.heat}%"></i></div>${lb?`<div class="sm" style="margin-top:8px;color:#cfd5e3">${esc(lb.txt)}</div>`:''}</div>`}).join('')||'<div class="empty">No active storylines. Tap "AI pitch" to start some.</div>';
  if(done.length)h+=`<h3>Recently finished</h3>`+done.map(s=>`<div class="evrow" data-act="openStory" data-id="${s.id}"><div class="grow"><div class="ttl ell">${esc(s.name)}</div><div class="sm mute">${s.winner?'Won by '+esc(s.winner):'Ended'}</div></div></div>`).join('');
  return h;
@@ -1522,7 +1542,7 @@ function vOffice(){
  }
  const seen=new Set(),fas=[];
  S.wrestlers.filter(w=>!w.promo).sort((a,b)=>star(b)-star(a)).forEach(w=>{if(seen.has(w.id))return;const u=unitOf(w);u.forEach(i=>seen.add(i));fas.push(u)});
- h+=`<h3>Free agents (${seen.size})</h3>`+(fas.map(u=>{const w=W(u[0]),mb=S.bids.find(b=>!b.ai&&(b.wids||[b.wid]).includes(w.id));return `<div class="evrow"><div class="grow" data-act="openW" data-id="${w.id}"><div class="ttl ell">${esc(unitName(u))} ${u.length>1?'<span class="badge">TEAM</span>':`<span class="badge ${w.align}">${w.align==='F'?'FACE':'HEEL'}</span>`}</div>
+ h+=`<h3>Free agents (${seen.size})</h3>`+(fas.map(u=>{const w=W(u[0]),mb=S.bids.find(b=>!b.ai&&(b.wids||[b.wid]).includes(w.id));return `<div class="evrow"><div class="grow" data-act="openW" data-id="${w.id}"><div class="ttl ell">${esc(unitName(u))} ${u.length>1?'<span class="badge">TEAM</span>':`<span class="badge ${w.align}">${w.align==='F'?'Face':'Heel'}</span>`}</div>
   <div class="sm mute">${u.length>1?'Package deal':'OVR '+w.ovr+' · POP '+Math.round(w.pop)} · asks ${fmtM(sum(u.map(i=>ask(W(i)))))}${w.lastPromo&&P(w.lastPromo)?' · ex-'+esc(P(w.lastPromo).name):''}${w.interest?` · ${w.interest} rival offer${w.interest>1?'s':''}`:''}${w.noComp>0?` · no-compete ${w.noComp}w`:''}${mb?` · <span class="win">your bid ${fmtM(mb.salary)}</span>`:''}</div></div>${ups.length?`<button class="btn s" data-act="bid" data-id="${w.id}">Bid</button>`:''}</div>`}).join('')||'<div class="empty">The market is empty.</div>');
  h+=`<h3>Transactions</h3>`+(S.news.filter(n=>n.k==='c').slice(0,30).map(newsRow).join('')||'<div class="empty">Nothing yet.</div>');
  return h;
@@ -1544,22 +1564,22 @@ function brandsOpts(pid,sel){const p=P(pid);const opts=p.rosters.map(r=>[r.id,r.
  return opts.map(([v,l])=>`<option value="${v}" ${v===sel?'selected':''}>${esc(l)}</option>`).join('')}
 function matchCard(ev,m,i){
  const t=m.titleId&&TI(m.titleId),s=m.storyId&&ST(m.storyId),seg=m.type==='Promo Segment',isMain=i===ev.matches.length-1&&ev.matches.length>2;
- let h=`<div class="match"><div class="sm mute">${isMain?'<span class="badge" style="background:var(--acc);color:#fff">MAIN EVENT</span> ':''}${esc(m.type)}${m.note?' · '+esc(m.note):''}</div>
+ let h=`<div class="match${isMain?' main':''}"><div class="mtype">${isMain?'<span class="me">Main event</span>':''}${esc(m.type)}${m.note?' · '+esc(m.note):''}</div>
  ${m.promo?`<div class="call" style="margin-top:6px">${promoLine(m)}</div>`:''}
- ${t||s?`<div style="margin-top:4px">${t?`<span class="badge belt">${tIcon(t)} ${esc(short(t.name))}</span> `:''}${s?`<span class="badge">📖 ${esc(s.name)}</span>`:''}</div>`:''}
- <div class="vs" style="margin-top:5px">${m.sides.map((sd,si)=>`<span class="${m.result&&!seg&&m.result.side===si?'win':''}">${esc(sideLabel(sd))}</span>`).join(' <span class="mute">vs</span> ')}</div>`;
- if(m.result)h+=`<div class="sm" style="margin-top:6px">${seg?'🎤 ':'✅ '}${esc(m.result.txt)}</div><div class="stars sm" style="margin-top:3px">${starStr(m.result.stars)} <span class="mute" style="font-weight:500">${m.result.src==='2k'?'· from 2K':'· estimated'}</span></div>`;
+ ${t||s?`<div style="margin-top:4px">${t?`<span class="badge belt">${tIcon(t)} ${esc(short(t.name))}</span> `:''}${s?`<span class="badge">${esc(s.name)}</span>`:''}</div>`:''}
+ <div class="vs" style="margin-top:5px">${m.sides.map((sd,si)=>`<span class="${m.result&&!seg&&m.result.side===si?'win':''}">${esc(sideLabel(sd))}</span>`).join('<span class="v">vs</span>')}</div>`;
+ if(m.result)h+=`<div class="sm" style="margin-top:6px">${esc(m.result.txt)}</div><div class="stars sm" style="margin-top:3px">${starStr(m.result.stars)} <span class="mute" style="font-weight:500">${m.result.src==='2k'?'· from 2K':'· estimated'}</span></div>`;
  else{
   if(!seg){
    const c=m.call||(m.call=bookerCall(m,ev)),run=plannedRun(m,ev),cr=c.run;
    const R=S.wrestlers.filter(w=>eligible(w,ev)&&w.status==='active'&&!m.sides.flat().includes(w.id)).sort((a,b)=>a.name.localeCompare(b.name));
    const runSel=m.run===undefined?'ai':m.run===null?'none':m.run.who;
-   h+=`<div class="call">🧠 Booker's call: <b>${esc(sideLabel(m.sides[c.side]))}</b> wins — ${esc(c.reason)}</div>
-   ${cr?`<div class="call run">🏃 Suggested run-in: <b>${esc(W(cr.who)?.name)}</b> for ${esc(sideLabel(m.sides[cr.for]))} — ${esc(cr.why)}</div>`:''}
+   h+=`<div class="call"><span class="k">Booker's call</span><b>${esc(sideLabel(m.sides[c.side]))}</b> wins — ${esc(c.reason)}</div>
+   ${cr?`<div class="call run"><span class="k">Run-in</span><b>${esc(W(cr.who)?.name)}</b> for ${esc(sideLabel(m.sides[cr.for]))} — ${esc(cr.why)}</div>`:''}
    <div class="grid2"><div><label>Winner (set in 2K)</label><select onchange="setPick('${m.id}',this.value)"><option value="ai" ${m.pick==='ai'?'selected':''}>Booker's call</option>${m.sides.map((sd,si)=>`<option value="${si}" ${m.pick===si?'selected':''}>${esc(sideLabel(sd))}</option>`).join('')}<option value="game" ${m.pick==='game'?'selected':''}>Let the game decide</option></select></div>
    <div><label>Run-in (optional)</label><select onchange="setRun('${m.id}',this.value)"><option value="ai" ${runSel==='ai'?'selected':''}>${cr?'Booker\'s suggestion':'Booker decides (none)'}</option><option value="none" ${runSel==='none'?'selected':''}>No run-in</option>${R.map(w=>`<option value="${w.id}" ${runSel===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div></div>
    ${m.run?`<label>Run-in helps</label><select onchange="setRunFor('${m.id}',this.value)">${m.sides.map((sd,si)=>`<option value="${si}" ${m.run.for===si?'selected':''}>${esc(sideLabel(sd))}</option>`).join('')}</select>`:''}
-   ${m.pmi?`<div class="call">🎙️ After the match: <b>Post-Match Interview</b> — winner: ${esc(m.pmi.topic)} · loser interrupts: <b>${esc(m.pmi.react)}</b></div>`:''}
+   ${m.pmi?`<div class="call"><span class="k">After the match</span>Post-Match Interview. Winner: ${esc(m.pmi.topic)} · loser interrupts: <b>${esc(m.pmi.react)}</b></div>`:''}
    <div class="hint">You set the winner${run?' and the run-in':''} in 2K. The finish (pin, submission, DQ, count-out) is up to the game — log it after.</div>`;
   }
   h+=`<div class="btns" style="margin-top:8px">${seg?`<button class="btn s" data-act="simMatch" data-id="${m.id}">Run segment</button>`:`<button class="btn s p" data-act="logResult" data-id="${m.id}">Log 2K result</button><button class="btn s" data-act="simMatch" data-id="${m.id}">Quick sim</button>`}<button class="btn s g" data-act="editMatch" data-id="${m.id}">Edit</button><button class="btn s g" data-act="moveMatch" data-id="${m.id}" data-d="-1">▲</button><button class="btn s g" data-act="moveMatch" data-id="${m.id}" data-d="1">▼</button><button class="btn s g" data-act="delMatch" data-id="${m.id}">✕</button></div>`;
@@ -1571,7 +1591,7 @@ const SHEETS={
   const ev=EV(UI.sheet.id);if(!ev)return null;const p=P(ev.promo);
   let h=sheetHead(esc(ev.name),`<span style="color:${p.color};font-weight:700">${esc(p.name)}</span> · ${ev.type==='ppv'?'Premium Live Event':'Weekly show'} · ${fmtD(dateOf(ev.week,ev.day))}`);
   if(ev.played)h+=`<div class="card">Show rating <span class="stars">${starStr(ev.rating)}</span>${ev.recap?`<p class="sm" style="white-space:pre-wrap">${esc(ev.recap)}</p>`:''}${S.settings.apiKey?`<div style="margin-top:8px"><button class="btn s" data-act="recap">✨ ${ev.recap?'Rewrite':'Write'} recap</button></div>`:''}</div>`;
-  else h+=`<div class="btns" style="margin:10px 0 12px"><button class="btn" data-act="aiBook">🤖 AI book card</button><button class="btn" data-act="addMatch">+ Match</button><button class="btn p" data-act="simShow" ${ev.matches.length?'':'disabled'}>Quick sim rest</button></div>`;
+  else h+=`<div class="btns" style="margin:10px 0 12px"><button class="btn" data-act="aiBook">Book this card</button><button class="btn" data-act="addMatch">+ Match</button><button class="btn p" data-act="simShow" ${ev.matches.length?'':'disabled'}>Quick sim rest</button></div>`;
   if(ev.week>S.week&&!ev.played)h+=`<div class="sm mute" style="margin-bottom:8px">Future show — book it now; it'll be finished when its week arrives.</div>`;
   h+=ev.matches.map((m,i)=>matchCard(ev,m,i)).join('')||'<div class="empty">No card yet. Let the AI book it, or add matches yourself.</div>';
   if(!ev.played)h+=`<div class="btns" style="margin-top:10px"><button class="btn g s" data-act="editEvent">Edit event</button>${ev.matches.length?'<button class="btn g s" data-act="clearCard">Clear card</button>':''}</div>`;
@@ -1595,7 +1615,7 @@ const SHEETS={
   const ev=EV(UI.sheet.ev),D=DRAFT;
   const R=S.wrestlers.filter(w=>eligible(w,ev)).sort((a,b)=>a.name.localeCompare(b.name));
   const teams=S.teams.filter(t=>t.members.every(i=>R.some(w=>w.id===i)));
-  const opt=sel=>`<option value="">— pick —</option>`+R.map(w=>`<option value="${w.id}" ${w.id===sel?'selected':''}>${esc(w.name)}${w.status==='injured'?' (INJ)':''}${champTitles(w.id).length?' 🏆':''}</option>`).join('');
+  const opt=sel=>`<option value="">— pick —</option>`+R.map(w=>`<option value="${w.id}" ${w.id===sel?'selected':''}>${esc(w.name)}${w.status==='injured'?' (INJ)':''}${champTitles(w.id).length?' (champ)':''}</option>`).join('');
   return sheetHead(D.mid?'Edit match':'New match',esc(ev.name))+
   `<label>Match type</label><select onchange="mdType(this.value)">${MTYPES.map(t=>`<option ${t===D.type?'selected':''}>${t}</option>`).join('')}</select>
   <div class="grid2"><div><label>Sides</label><select onchange="mdShape(+this.value,null)">${[1,2,3,4,5,6,8,10,20,30].map(n=>`<option ${n===D.sides.length?'selected':''}>${n}</option>`).join('')}</select></div>
@@ -1659,7 +1679,7 @@ const SHEETS={
   return sheetHead(esc(w.name),w.promo?`${esc(P(w.promo).name)} · ${esc(brandName(w.brand))} · ${w.g==='M'?"Men's":"Women's"}`:'Free agent')+
   `<div class="card"><div class="grid2 sm"><div>Record <b>${w.w}-${w.l}</b>${w.streak>=3?` · ${w.streak} straight`:''}</div><div>Momentum <b>${momArrow(w.mom)} ${Math.round(w.mom)}</b></div><div>Morale <b>${Math.round(w.morale)}</b></div><div>Status <b>${w.status==='injured'?(w.away?'Away':'Injured')+' ('+w.inj+'w)':'Active'}</b></div></div>
   <div class="sm mute" style="margin-top:8px">${w.promo?`Contract: ${fmtM(w.contract.salary)}/yr · ends ${fmtD(dateOf(w.contract.exp))} (${w.contract.exp-S.week}w)`:`Asking ${fmtM(ask(w))}/yr${w.noComp>0?' · no-compete '+w.noComp+'w':''}`}</div>
-  ${u.length>1?`<div class="sm" style="margin-top:6px">🤝 Moves and negotiates with ${esc(unitName(u))}</div>`:''}
+  ${u.length>1?`<div class="sm" style="margin-top:6px">Moves and negotiates with ${esc(unitName(u))}</div>`:''}
   ${ch.length?`<div class="sm belt" style="margin-top:6px">${ch.map(t=>tIcon(t)+' '+esc(t.name)).join(', ')}</div>`:''}${tms.length?`<div class="sm" style="margin-top:6px">Teams: ${tms.map(t=>esc(t.name)).join(', ')}</div>`:''}${sts.length?`<div class="sm" style="margin-top:6px">Storylines: ${sts.map(s=>esc(s.name)).join(', ')}</div>`:''}</div>
   <div class="btns">${mine?`<button class="btn p s" data-act="offer" data-id="${w.id}">Re-sign${u.length>1?' team':''}</button>`:''}${!w.promo&&userPromos().length?`<button class="btn p s" data-act="bid" data-id="${w.id}">Bid${u.length>1?' on team':''}</button>`:''}${w.promo?'<button class="btn s" data-act="release">Release</button>':''}${w.promo&&u.length>1?'<button class="btn s" data-act="releaseTeam">Release team</button>':''}<button class="btn s" data-act="injure">${w.status==='injured'?'Clear injury':'Injure'}</button><button class="btn s" data-act="turn">Turn ${w.align==='F'?'heel':'face'}</button></div>
   <h3>Edit</h3>${wFields(w)}
@@ -1686,7 +1706,7 @@ const SHEETS={
  offer(){
   const w=W(UI.sheet.id),u=unitOf(w),a=sum(u.map(i=>ask(W(i))));
   return sheetHead('Contract offer',esc(unitName(u))+(w.promo?' · re-sign':' · free agent'))+
-  `<div class="card sm">${u.length>1?`🤝 Package deal — ${esc(u.map(i=>W(i).name).join(' & '))} sign together. Salary is the team total.<br>`:''}Asking: <b>${fmtM(a)}/yr</b> · Morale ${Math.round(avg(u.map(i=>W(i).morale)))} · Value ${fmtM(sum(u.map(i=>value(W(i)))))}${w.promo?'':` · ${w.interest||0} rival offer(s) last week`}</div>
+  `<div class="card sm">${u.length>1?`Package deal: ${esc(u.map(i=>W(i).name).join(' & '))} sign together. Salary is the team total.<br>`:''}Asking: <b>${fmtM(a)}/yr</b> · Morale ${Math.round(avg(u.map(i=>W(i).morale)))} · Value ${fmtM(sum(u.map(i=>value(W(i)))))}${w.promo?'':` · ${w.interest||0} rival offer(s) last week`}</div>
   ${w.promo?'':`<label>Signing for</label><select id="oPromo" onchange="updChance()">${userPromos().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`}
   <label>Salary ($K per year${u.length>1?', team total':''})</label><input id="oSal" type="number" value="${a}" oninput="updChance()">
   <label>Length</label><select id="oLen" onchange="updChance()"><option value="26">6 months</option><option value="52" selected>1 year</option><option value="104">2 years</option><option value="156">3 years</option><option value="260">5 years</option></select>
@@ -1727,12 +1747,12 @@ const SHEETS={
   const fut=S.events.filter(e=>e.promo===s.promo&&!e.played&&e.week>=S.week&&storyFits(s,e)&&(e.type==='ppv'||e.id===s.payoffId)).sort(byDay);
   const t=s.titleId&&TI(s.titleId);
   return sheetHead(esc(s.name),`${esc(P(s.promo)?.name)} · ${esc((ARCH[s.arch]||ARCH.grudge).n)} · ${s.status==='active'?stageName(s):'Finished'}`)+
-  `<div class="card">${s.sides.map((sd,i)=>s.reveal&&!s.reveal.done&&sd.includes(s.reveal.id)?'<i>Mystery attacker</i> <span class="mute sm">(only you know: '+esc(W(s.reveal.id)?.name)+')</span>':sd.map(id=>{const w=W(id);return w?`${esc(w.name)} <span class="badge ${w.align}">${w.align==='F'?'FACE':'HEEL'}</span>`:'?'}).join(' & ')).join(' <span class="mute">vs</span> ')}
+  `<div class="card">${s.sides.map((sd,i)=>s.reveal&&!s.reveal.done&&sd.includes(s.reveal.id)?'<i>Mystery attacker</i> <span class="mute sm">(only you know: '+esc(W(s.reveal.id)?.name)+')</span>':sd.map(id=>{const w=W(id);return w?`${esc(w.name)} <span class="badge ${w.align}">${w.align==='F'?'Face':'Heel'}</span>`:'?'}).join(' & ')).join(' <span class="mute">vs</span> ')}
   ${t?`<div class="sm belt" style="margin-top:6px">${tIcon(t)} ${esc(t.name)}</div>`:''}${s.ref?`<div class="sm" style="margin-top:6px">Special referee: ${esc(W(s.ref)?.name)}</div>`:''}${s.allies.some(a=>a.length)?`<div class="sm" style="margin-top:6px">Allies: ${s.allies.map((a,i)=>a.length?esc(sideLabel(s.sides[i]))+' ← '+a.map(x=>esc(W(x)?.name)).join(', '):'').filter(Boolean).join(' · ')}</div>`:''}
   <div class="row" style="margin-top:8px"><div class="meter grow"><i style="width:${s.heat}%"></i></div><span class="stars sm">${Math.round(s.heat)} heat</span></div>${s.status==='active'?`<div class="sm mute" style="margin-top:6px">${s.lockMatch?'Payoff match locked: '+esc(s.match)+(s.matchWhy?' — '+esc(s.matchWhy):''):'Payoff match: the booker picks the stipulation on PPV night (Ladder, Cage, Casket…) based on the wrestlers, the title, the event and the heat. Choose one below to lock it.'}</div>`:''}</div>
   ${s.status==='active'?`<div class="grid2"><div><label>Payoff event</label><select onchange="setPayoff('${s.id}',this.value)">${fut.map(e=>`<option value="${e.id}" ${e.id===s.payoffId?'selected':''}>${esc(e.name)} · ${fmtD(dateOf(e.week,e.day))}</option>`).join('')}</select></div>
   <div><label>Payoff match</label><select onchange="const st=ST('${s.id}');st.match=this.value;st.lockMatch=true;st.matchWhy='your call';refresh()">${MTYPES.filter(x=>x!=='Promo Segment').map(x=>`<option ${x===s.match?'selected':''}>${x}</option>`).join('')}</select></div></div>
-  <div class="btns" style="margin-top:12px"><button class="btn" data-act="beat">🤖 Next beat</button><button class="btn" data-act="twistNow">🌀 Add a twist</button>${S.settings.apiKey?'<button class="btn" data-act="beatAI">✨ Claude writes next beat</button>':''}</div>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-act="beat">Next beat</button><button class="btn" data-act="twistNow">Add a twist</button>${S.settings.apiKey?'<button class="btn" data-act="beatAI">✨ Claude writes next beat</button>':''}</div>
   <label>Add your own beat / booking note</label><textarea id="noteTxt" rows="2" placeholder="e.g. Punk shows up in the rafters during Rollins' promo"></textarea>
   <div class="btns" style="margin-top:8px"><button class="btn s" data-act="addNote">Add beat</button></div>`:''}
   <h3>Timeline</h3>${s.beats.slice().reverse().map(b=>`<div class="beat"><div class="sm mute">Wk ${wkYear(b.w).wy} · ${esc(b.ev)}</div>${esc(b.txt)}</div>`).join('')||'<div class="empty">No beats yet</div>'}
@@ -1744,7 +1764,7 @@ const SHEETS={
   `<label>Roster</label><select id="piBrand">${p.rosters.length>1?'<option value="">All rosters</option>':''}${rosterOpts(p.id,'')}</select>
   <label>Kind of story</label><select id="piArch"><option value="">Surprise me</option>${Object.entries(ARCH).filter(([k,a])=>a.w>0).map(([k,a])=>`<option value="${k}">${esc(a.n)}</option>`).join('')}</select>
   <div class="hint">${Object.keys(ARCH).length-1} story types, each with its own beats, plus random twists (stipulations, allies, turns, special referees, third men). Some types need the right pieces — e.g. a briefcase holder or two factions.</div>
-  <div class="btns" style="margin-top:14px"><button class="btn p" data-act="doPitch">Pitch it</button>${S.settings.apiKey?'<button class="btn" data-act="claudePitch">✨ Claude invents one</button>':''}</div>`;
+  <div class="btns" style="margin-top:14px"><button class="btn p" data-act="doPitch">Pitch it</button>${S.settings.apiKey?'<button class="btn" data-act="claudePitch">Claude invents one</button>':''}</div>`;
  },
  newStory(){
   const promo=UI.sheet.promo,fmt=UI.sheet.fmt||'Singles';
@@ -1782,7 +1802,7 @@ const SHEETS={
   const home=libHome(e,isT),pid=UI.sheet.promo??home.promo;
   let extra='';
   if(isT)extra=`<h3>Members</h3>`+e.members.map(n=>{const w=byName(n),l=libByName(n);return `<div class="li"><div class="grow">${esc(n)}</div><span class="sm ${w||l?'mute':''}" style="${w||l?'':'color:#ff9090'}">${w?'Already in universe ('+esc(P(w.promo)?.name||'free agent')+')':l?'Will be added from library':'Not found — add them to the library first'}</span></div>`}).join('');
-  else{const w=byName(e.name);if(w)extra=`<div class="card sm">⚠︎ ${esc(w.name)} is already in your universe (${esc(P(w.promo)?.name||'free agent')}). Activating links this entry to them instead of adding a duplicate.</div>`}
+  else{const w=byName(e.name);if(w)extra=`<div class="card sm">${esc(w.name)} is already in your universe (${esc(P(w.promo)?.name||'free agent')}). Activating links this entry to them instead of adding a duplicate.</div>`}
   return sheetHead('Activate '+esc(e.name),isT?'Tag team · '+esc(e.org):esc([e.ver,e.org].filter(Boolean).join(' · ')))+
   `<div class="hint" style="margin-bottom:6px">Suggested: <b>${esc(home.why)}</b>. Change it if you'd rather place them somewhere else.</div>
   <div class="grid2"><div><label>Promotion</label><select id="aPromo" onchange="UI.sheet.promo=this.value;renderSheet()">${promoOpts(pid,true)}</select></div>
@@ -2001,7 +2021,7 @@ const ACT={
   if(w.lastOffer===S.week)return toast(`${nm} already heard an offer this week`);
   u.forEach(i=>W(i).lastOffer=S.week);
   if(Math.random()<chanceOf(u,sal,len)){const vs=u.map(i=>value(W(i))),tv=sum(vs);u.forEach((i,k)=>{const x=W(i);x.contract={salary:Math.round(sal*vs[k]/tv/10)*10,exp:S.week+len};x.morale=clamp(x.morale+8)});
-   news(`${nm} re-sign${u.length>1?'':'s'} with ${P(w.promo).name} — ${len/52} yr, ${fmtM(sal)}/yr.`,w.promo,'c');closeSheet();refresh();toast(`${nm} signed! ✍️`)}
+   news(`${nm} re-sign${u.length>1?'':'s'} with ${P(w.promo).name} — ${len/52} yr, ${fmtM(sal)}/yr.`,w.promo,'c');closeSheet();refresh();toast(`${nm} signed`)}
   else{u.forEach(i=>W(i).morale=clamp(W(i).morale-3));news(`${nm} turned down a ${P(w.promo).name} contract offer.`,w.promo,'c');closeSheet();refresh();toast(`${nm} said no — try again next week`)}
  },
  doBid:()=>{
