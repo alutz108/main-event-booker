@@ -135,11 +135,11 @@ function fmtOf(ev){if(!ev||ev.type!=='ppv')return null;const pp=P(ev.promo)?.ppv
 function defPromos(){
  const ps=[
   {id:'wwf',name:'WWF',color:'#d98e04',prestige:95,rosters:[{id:'wwf',name:'WWF'}],
-   shows:[{id:'s_raw_war',name:'Raw is War',day:0,brands:['wwf'],tier:'major'},{id:'s_sdx',name:'Sunday Night Heat',day:6,brands:['wwf'],tier:'minor'}],ppvs:[]},
+   shows:[{id:'s_raw_war',name:'Raw is War',day:0,brands:['wwf'],tier:'major'},{id:'s_sdx',name:'Heat',day:5,brands:['wwf'],tier:'minor'}],ppvs:[]},
   {id:'wwe',name:'WWE',color:'#e11d2e',prestige:92,rosters:[{id:'wwe',name:'WWE'}],
-   shows:[{id:'s_raw',name:'Raw',day:0,brands:['wwe'],tier:'major'},{id:'s_sd',name:'SmackDown',day:4,brands:['wwe'],tier:'minor'}],ppvs:[]},
+   shows:[{id:'s_raw',name:'Raw',day:1,brands:['wwe'],tier:'major'},{id:'s_sd',name:'SmackDown',day:4,brands:['wwe'],tier:'minor'}],ppvs:[]},
   {id:'wcw',name:'WCW',color:'#2f6fed',prestige:85,rosters:[{id:'wcw',name:'WCW'}],
-   shows:[{id:'s_nitro',name:'Nitro',day:0,brands:['wcw'],tier:'major'},{id:'s_thunder',name:'Thunder',day:2,brands:['wcw'],tier:'minor'}],ppvs:[]},
+   shows:[{id:'s_nitro',name:'Nitro',day:0,brands:['wcw'],tier:'major'},{id:'s_thunder',name:'Thunder',day:3,brands:['wcw'],tier:'minor'}],ppvs:[]},
   {id:'alt',name:'AEW',color:'#c9a227',prestige:80,rosters:[{id:'aew',name:'AEW'}],
    shows:[{id:'s_dyn',name:'Dynamite',day:2,brands:['aew'],tier:'major'},{id:'s_col',name:'Collision',day:5,brands:['aew'],tier:'minor'}],ppvs:[]}];
  PPV_SETS.forEach(st=>{const p=ps.find(x=>x.id===st.promo);st.list.forEach(([wy,n,fm])=>p.ppvs.push({id:'p_'+uid(),name:n,wy,day:st.day,brands:st.brands.slice(),fmt:fm||'std'}))});
@@ -540,7 +540,7 @@ function autoCrown(t,taken=new Set()){
 }
 function newUniverse(){
  S={v:2,week:1,calBuilt:0,promos:defPromos(),wrestlers:[],teams:[],titles:[],events:[],stories:[],news:[],bids:[],exTeams:[],modes:{wwf:'user',wwe:'user',wcw:'ai',alt:'ai'},budget:{},
-  settings:{apiKey:'',model:'claude-sonnet-5-5',aiStoriesForUser:true,autoRenew:true,women:false},lib:seedLib(),teamRev:1,showRev:1,divRev:1,ppvRev:1,mitbRev:1,aewRev:1,calRev:1,fmtRev:1,wweRev:1,tourn:[]};
+  settings:{apiKey:'',model:'claude-sonnet-5-5',aiStoriesForUser:true,autoRenew:true,women:false},lib:seedLib(),teamRev:1,showRev:1,divRev:1,ppvRev:1,mitbRev:1,aewRev:1,calRev:1,fmtRev:1,wweRev:1,dayRev:1,tourn:[]};
  PROMOS=S.promos;libUpdate();
  Object.entries(ROSTER).forEach(([p,list])=>list.forEach(r=>S.wrestlers.push(mkW(r,p==='fa'?null:p))));
  S.wrestlers.forEach(w=>{if(w.promo&&P(w.promo)&&!rosterIds(w.promo).includes(w.brand))w.brand=rosterIds(w.promo)[0]});
@@ -589,6 +589,7 @@ function migrate(){
  if((S.aewRev||0)<1){aewUpgrade();S.aewRev=1}
  if((S.calRev||0)<1){PROMOS.forEach(p=>{const st=PPV_SETS.find(x=>x.promo===p.id);if(!st)return;p.ppvs=st.list.map(([wy,n,fm])=>({id:'p_'+uid(),name:n,wy,day:st.day,brands:p.rosters.map(r=>r.id),fmt:fm}));
   S.events=S.events.filter(e=>!(e.promo===p.id&&e.type==='ppv'&&!e.played&&!e.matches.some(m=>m.result)));resched(p.id)});S.calRev=1;S.ppvRev=1;news('New PPV calendars: every promotion now runs its own branded PPVs with a Royal Rumble, a "Mania", King of the Ring, Money in the Bank and Night of Champions built in.',null,'g')}
+ if((S.dayRev||0)<1){const D={s_raw_war:0,s_sdx:5,s_raw:1,s_sd:4,s_nitro:0,s_thunder:3,s_dyn:2,s_col:5};PROMOS.forEach(p=>{p.shows.forEach(x=>{if(D[x.id]!=null)x.day=D[x.id];if(x.name==='Sunday Night Heat')x.name='Heat'});resched(p.id)});S.dayRev=1}
  if((S.wweRev||0)<1){wweUpgrade();S.wweRev=1}
  if((S.fmtRev||0)<1){[['wwe','Survivor Series'],['alt','WrestleDream']].forEach(([pid,n])=>{const pp=P(pid)?.ppvs.find(x=>x.name===n);if(pp)pp.fmt='survivor'});S.fmtRev=1}
  if((S.ppvRev||0)<1){const a=P('alt');if(a){const st=PPV_SETS.find(x=>x.promo==='alt');a.ppvs=st.list.map(([wy,n,fm])=>({id:'p_'+uid(),name:n,wy,day:st.day,brands:a.rosters.map(r=>r.id),fmt:fm||'std'}));S.events=S.events.filter(e=>!(e.promo==='alt'&&e.type==='ppv'&&!e.played&&!e.matches.some(m=>m.result)));resched('alt')}S.ppvRev=1}
@@ -1417,7 +1418,7 @@ function vHome(){
  const evs=S.events.filter(e=>e.week===S.week).sort(byDay);
  const pend=evs.filter(e=>!e.played&&S.modes[e.promo]==='user').length;
  const {y,wy}=wkYear(S.week);
- let h=oldLayout()?`<div class="card" style="border:1px solid #d98e04"><b>Your universe is on the old layout</b><div class="sm" style="margin:6px 0 10px">It was started before WWF, Thunder, Sunday Night Heat and the current AEW setup existed. It still runs WWE with NXT as a brand, AEW with Collision, and WCW with only Nitro. Rebuild it to get the new promotions, shows, belts and divisions. Your library approvals, activated downloads, added wrestlers and settings carry over. Results and storylines from the old universe start over.</div><button class="btn p" data-act="rebuildLayout">Rebuild on the new layout</button></div>`:'';
+ let h=oldLayout()?`<div class="card" style="border:1px solid #d98e04"><b>Your universe is on the old layout</b><div class="sm" style="margin:6px 0 10px">It was started before WWF, Thunder, Heat and the current AEW setup existed. It still runs WWE with NXT as a brand, AEW with Collision, and WCW with only Nitro. Rebuild it to get the new promotions, shows, belts and divisions. Your library approvals, activated downloads, added wrestlers and settings carry over. Results and storylines from the old universe start over.</div><button class="btn p" data-act="rebuildLayout">Rebuild on the new layout</button></div>`:'';
  h+=`<div class="card hero"><div class="mute sm">YEAR ${y-2026} · WEEK ${wy}</div><div class="big">${fmtD(dateOf(S.week))} – ${fmtD(dateOf(S.week,6))}</div>
  <div class="btns" style="margin-top:12px"><button class="btn p" data-act="advance">Advance week ▸</button></div>
  ${pend?`<div class="sm mute" style="margin-top:8px">${pend} of your show${pend>1?'s':''} still need${pend>1?'':'s'} a card or results.</div>`:''}</div>
