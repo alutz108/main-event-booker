@@ -5,84 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Main Event">
-<meta name="theme-color" content="#1b2029">
+<meta name="theme-color" content="#e8dcc4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Main Event Booker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1b2029;--card:#232934;--card2:#2c3340;--line:#394151;--text:#f2efe8;--mute:#a3aab7;--gold:#d9b44a;--gold2:#f0d27a;--acc:#d9b44a;--red:#cf3d46;--good:#55c287;--blue:#79a3f2;
+:root{--bg:#e8dcc4;--card:#f6efe1;--card2:#e0d2b6;--line:#cdbb98;--text:#2b241a;--mute:#6e6350;--gold:#c99a2e;--gold2:#8a6510;--acc:#c99a2e;--red:#b3313a;--good:#2f8551;--blue:#2f5fb3;--ink:#2b241a;
  --disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:"Barlow",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--body)}
 body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;background:rgba(27,32,41,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:rgba(232,220,196,.93);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:8px;font:700 21px/1 var(--disp);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
 .logo svg{flex:none}
 .logo b{font-weight:700;color:inherit}
 .hdate{flex:1;text-align:right;color:var(--mute);font-size:12px;line-height:1.3}
 .icon{display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;width:38px;height:38px;flex:none}
 main{padding:16px 16px 20px;max-width:760px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(23,28,36,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(240,231,212,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{flex:1;position:relative;background:none;border:0;color:var(--mute);padding:9px 0 7px;font:600 11.5px/1 var(--body);display:flex;flex-direction:column;align-items:center;gap:5px}
 nav button svg{width:22px;height:22px;opacity:.75}
-nav button.on{color:var(--text)}nav button.on svg{opacity:1;color:var(--gold)}
+nav button.on{color:var(--text)}nav button.on svg{opacity:1;color:var(--gold2)}
 nav button.on:before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;border-radius:2px;background:var(--gold)}
 h2{font:700 30px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.005em;margin:2px 0 14px}
 h3{font:600 17px/1.2 var(--disp);color:var(--mute);margin:24px 0 9px;letter-spacing:.01em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}
-.hero{background:var(--card);border-left:3px solid var(--gold)}
+.hero{background:var(--card);border-left:4px solid var(--gold)}
 .row{display:flex;align-items:center;gap:10px}
 .grow{flex:1;min-width:0}
 .btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px}
-.btn.p{background:var(--gold);border-color:var(--gold);color:#1b2029;font-weight:700}
+.btn.p{background:var(--ink);border-color:var(--ink);color:#f6efe1;font-weight:700}
 .btn.s{padding:7px 11px;font-size:13px}
 .btn.g{background:none}
-.btn.danger{border-color:rgba(207,61,70,.6);color:#f08a90;background:none}
+.btn.danger{border-color:rgba(179,49,58,.55);color:var(--red);background:none}
 .btn:disabled{opacity:.4}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
-.chip.on{color:#fff;background:var(--c,var(--card2));border-color:transparent}
+.chip.on{color:#fff;background:var(--c,var(--ink));border-color:transparent}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--mute);vertical-align:middle;white-space:nowrap}
-.F{background:rgba(121,163,242,.16)!important;color:#a9c4f7!important}.H{background:rgba(207,61,70,.18)!important;color:#f29aa0!important}
+.F{background:rgba(47,95,179,.13)!important;color:#24508f!important}.H{background:rgba(179,49,58,.13)!important;color:#99232c!important}
 .mute{color:var(--mute)}.sm{font-size:12.5px}
 .evrow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px}
 .bar{width:4px;align-self:stretch;border-radius:4px;background:var(--c)}
 .ttl{font:600 18px/1.2 var(--disp);letter-spacing:.005em}
 .evrow .sm{margin-top:1px}
-.ppv{display:inline-block;font:700 11px/1 var(--body);color:#1b2029;background:var(--gold);border-radius:4px;padding:3px 5px;margin-right:6px;vertical-align:2px}
+.ppv{display:inline-block;font:700 11px/1 var(--body);color:#2b241a;background:var(--gold);border-radius:4px;padding:3px 5px;margin-right:6px;vertical-align:2px}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meter{height:6px;background:var(--card2);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold)}
-.stars{color:var(--gold);font-weight:700}
+.stars{color:var(--gold2);font-weight:700}
 .match{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:9px}
-.match.main{border-color:rgba(217,180,74,.55);box-shadow:inset 0 3px 0 var(--gold)}
+.match.main{border-color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
 .mtype{font-size:12.5px;color:var(--mute)}
-.mtype .me{color:var(--gold);font-weight:700;margin-right:6px}
+.mtype .me{color:var(--gold2);font-weight:700;margin-right:6px}
 .vs{font:600 20px/1.2 var(--disp);letter-spacing:.005em}
-.vs .v{font:italic 700 14px/1 var(--disp);color:var(--gold);margin:0 5px}
+.vs .v{font:italic 700 14px/1 var(--disp);color:var(--gold2);margin:0 5px}
 .win{color:var(--good)}
-.call{font-size:13px;color:#d9dde6;margin-top:9px;border-left:2px solid rgba(217,180,74,.7);padding:1px 0 1px 10px}
+.call{font-size:13px;color:#3d3528;margin-top:9px;border-left:2px solid var(--gold);padding:1px 0 1px 10px}
 .call .k{font-weight:700;color:var(--gold2);margin-right:4px}
 .call.run{border-left-color:var(--blue)}.call.run .k{color:var(--blue)}
-.sheet-wrap{position:fixed;inset:0;background:rgba(8,10,14,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap{position:fixed;inset:0;background:rgba(43,36,26,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
 .grab{width:40px;height:5px;background:var(--line);border-radius:3px;margin:-6px auto 10px}
 label{display:block;font-size:12.5px;color:var(--mute);margin:11px 0 5px;font-weight:500}
 input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 11px;font-size:16px;font-family:inherit}
-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3aab7' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236e6350' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
 input[type=color]{padding:2px;height:42px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:#1b2029;padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#f6efe1;padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 .news{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-.belt{color:var(--gold)}
+.belt{color:var(--gold2)}
 .gi{display:inline-block;width:1.15em;height:.8em;vertical-align:-.05em}
 .big{font:700 26px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.005em}
 .empty{color:var(--mute);text-align:center;padding:20px;font-size:14px}
@@ -90,10 +90,10 @@ input[type=color]{padding:2px;height:42px}
 .beat:before{content:"";position:absolute;left:-5px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .hint{font-size:12.5px;color:var(--mute);margin-top:7px}
 .rk{flex:none;width:30px;text-align:center;font:700 24px/1 var(--disp);color:var(--mute)}
-.rk.top{color:var(--gold)}
+.rk.top{color:var(--gold2)}
 .mv{flex:none;min-width:34px;text-align:right;font:600 13px/1 var(--body);color:var(--mute)}
-.mv.up{color:var(--good)}.mv.dn{color:#f08a90}
-.champ{border-color:rgba(217,180,74,.55);box-shadow:inset 3px 0 0 var(--gold)}
+.mv.up{color:var(--good)}.mv.dn{color:var(--red)}
+.champ{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
 .li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -1509,7 +1509,7 @@ function wRow(w){
 }
 function vRoster(){
  const seg=UI.rv;if(seg!=='roster'&&seg!=='library'&&UI.f==='fa')UI.f=PROMOS[0].id;
- let h=`<div class="chips">${[['roster','Roster'],['divs','Divisions'],['teams','Teams'],['titles','Titles'],['library','Library']].map(([k,l])=>`<button class="chip ${seg===k?'on':''}" style="--c:#fff;${seg===k?'color:#000':''}" data-act="rv" data-v="${k}">${l}</button>`).join('')}</div>${seg==='library'?'':promoChips(seg==='roster')}`;
+ let h=`<div class="chips">${[['roster','Roster'],['divs','Divisions'],['teams','Teams'],['titles','Titles'],['library','Library']].map(([k,l])=>`<button class="chip ${seg===k?'on':''}" style="--c:var(--ink);${seg===k?'color:#f6efe1':''}" data-act="rv" data-v="${k}">${l}</button>`).join('')}</div>${seg==='library'?'':promoChips(seg==='roster')}`;
  if(seg==='library')return h+vLibrary();
  if(seg==='roster'){
   h+=`<div class="btns" style="margin-bottom:6px"><button class="btn s" data-act="newW">+ Add wrestler</button><button class="btn s" data-act="bulk">Bulk add (downloads)</button></div>`;
@@ -1553,7 +1553,7 @@ function vStories(){
  let h=`<h2>Storylines</h2>${promoChips(false)}<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="pitch">Pitch a storyline</button><button class="btn" data-act="newStory">+ Write your own</button></div>`;
  h+=act.map(s=>{const e=EV(s.payoffId),lb=s.beats[s.beats.length-1];
   return `<div class="card" data-act="openStory" data-id="${s.id}"><div class="row"><div class="grow"><div class="ttl">${s.titleId?'<span class="belt">'+BELT_I+'</span> ':''}${esc(s.name)}</div><div class="sm mute">${esc((ARCH[s.arch]||ARCH.grudge).n)} · ${esc(brandName(s.brand))} · ${stageName(s)} · ${e?esc(e.name)+' ('+fmtD(dateOf(e.week,e.day))+')':'TBD'}</div></div><div class="stars" style="text-align:right;line-height:1.05">${Math.round(s.heat)}<div class="sm mute" style="font-weight:500">heat</div></div></div>
-  <div class="meter" style="margin-top:8px"><i style="width:${s.heat}%"></i></div>${lb?`<div class="sm" style="margin-top:8px;color:#cfd5e3">${esc(lb.txt)}</div>`:''}</div>`}).join('')||'<div class="empty">No active storylines. Tap "AI pitch" to start some.</div>';
+  <div class="meter" style="margin-top:8px"><i style="width:${s.heat}%"></i></div>${lb?`<div class="sm" style="margin-top:8px;color:#3d3528">${esc(lb.txt)}</div>`:''}</div>`}).join('')||'<div class="empty">No active storylines. Tap "AI pitch" to start some.</div>';
  if(done.length)h+=`<h3>Recently finished</h3>`+done.map(s=>`<div class="evrow" data-act="openStory" data-id="${s.id}"><div class="grow"><div class="ttl ell">${esc(s.name)}</div><div class="sm mute">${s.winner?'Won by '+esc(s.winner):'Ended'}</div></div></div>`).join('');
  return h;
 }
@@ -1827,7 +1827,7 @@ const SHEETS={
   const isT=UI.sheet.t,e=(isT?S.lib.t:S.lib.w).find(x=>x.id===UI.sheet.id);if(!e)return null;
   const home=libHome(e,isT),pid=UI.sheet.promo??home.promo;
   let extra='';
-  if(isT)extra=`<h3>Members</h3>`+e.members.map(n=>{const w=byName(n),l=libByName(n);return `<div class="li"><div class="grow">${esc(n)}</div><span class="sm ${w||l?'mute':''}" style="${w||l?'':'color:#ff9090'}">${w?'Already in universe ('+esc(P(w.promo)?.name||'free agent')+')':l?'Will be added from library':'Not found — add them to the library first'}</span></div>`}).join('');
+  if(isT)extra=`<h3>Members</h3>`+e.members.map(n=>{const w=byName(n),l=libByName(n);return `<div class="li"><div class="grow">${esc(n)}</div><span class="sm ${w||l?'mute':''}" style="${w||l?'':'color:var(--red)'}">${w?'Already in universe ('+esc(P(w.promo)?.name||'free agent')+')':l?'Will be added from library':'Not found — add them to the library first'}</span></div>`}).join('');
   else{const w=byName(e.name);if(w)extra=`<div class="card sm">${esc(w.name)} is already in your universe (${esc(P(w.promo)?.name||'free agent')}). Activating links this entry to them instead of adding a duplicate.</div>`}
   return sheetHead('Activate '+esc(e.name),isT?'Tag team · '+esc(e.org):esc([e.ver,e.org].filter(Boolean).join(' · ')))+
   `<div class="hint" style="margin-bottom:6px">Suggested: <b>${esc(home.why)}</b>. Change it if you'd rather place them somewhere else.</div>
@@ -1839,7 +1839,7 @@ const SHEETS={
  libImportOpen(){
   return sheetHead('Import from your Sheet','Library')+
   `<div class="sm mute">In the Main Event Booker wrestler library Sheet, download a promotion tab (WWF, WWE, WCW, AEW) or the Tag Teams tab as a CSV file, then pick it here — one tab at a time. You can also copy the cells, header row included, and paste them below.</div>
-  <div class="btns" style="margin-top:10px"><label class="btn s p" style="margin:0;color:#fff;font-size:13px">Choose CSV file<input type="file" accept=".csv,text/csv,text/plain" style="display:none" onchange="libImportFile(this)"></label></div>
+  <div class="btns" style="margin-top:10px"><label class="btn s p" style="margin:0;font-size:13px">Choose CSV file<input type="file" accept=".csv,text/csv,text/plain" style="display:none" onchange="libImportFile(this)"></label></div>
   <label>Or paste here</label><textarea id="libTxt" rows="6" placeholder="Approve, Name, Version, Promotion, Division, Alignment, Overall, Popularity, Age, Notes"></textarea>
   <div class="hint">Approve = Downloaded → ready to activate, Want → your shopping list, No → rejected, Review → stays in To review. "On roster" rows are wrestlers already in your universe: changing their Overall, Popularity, Age, Alignment or Style in the Sheet updates them here. Pick a promotion under Move to and they move when you import (tag teams that share a contract move together).</div>
   <div class="btns" style="margin-top:12px"><button class="btn" data-act="libImportPaste">Import pasted rows</button></div>`;
@@ -1906,7 +1906,7 @@ function updChance(){
  const w=W(UI.sheet.id),el=$('#oChance');if(!el)return;const u=unitOf(w);
  const sal=+val('oSal')||0,len=+val('oLen'),pid=w.promo||val('oPromo');
  const room=S.budget[pid]-payroll(pid)+(w.promo?sum(u.map(i=>W(i).contract.salary)):0);
- const over=sal>room?'<div class="sm" style="color:#ff9090;margin-top:4px">Over your payroll budget</div>':'';
+ const over=sal>room?'<div class="sm" style="color:var(--red);margin-top:4px">Over your payroll budget</div>':'';
  if(w.promo)el.innerHTML=`Chance they accept: <b>${Math.round(chanceOf(u,sal,len)*100)}%</b>${over}`;
  else{const r=sal/sum(u.map(i=>ask(W(i))));el.innerHTML=`Offer strength: <b>${r>=1.15?'Strong':r>=.95?'Competitive':r>=.8?'Light':'Lowball'}</b><div class="sm mute">${esc(P(pid)?.name)}'s prestige helps.</div>${over}`}
 }
