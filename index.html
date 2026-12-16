@@ -89,6 +89,11 @@ input[type=color]{padding:2px;height:42px}
 .beat{border-left:2px solid var(--line);padding:2px 0 11px 13px;position:relative;font-size:14px}
 .beat:before{content:"";position:absolute;left:-5px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .hint{font-size:12.5px;color:var(--mute);margin-top:7px}
+.rk{flex:none;width:30px;text-align:center;font:700 24px/1 var(--disp);color:var(--mute)}
+.rk.top{color:var(--gold)}
+.mv{flex:none;min-width:34px;text-align:right;font:600 13px/1 var(--body);color:var(--mute)}
+.mv.up{color:var(--good)}.mv.dn{color:#f08a90}
+.champ{border-color:rgba(217,180,74,.55);box-shadow:inset 3px 0 0 var(--gold)}
 .li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -559,7 +564,7 @@ function autoCrown(t,taken=new Set()){
 }
 function newUniverse(){
  S={v:2,week:1,calBuilt:0,promos:defPromos(),wrestlers:[],teams:[],titles:[],events:[],stories:[],news:[],bids:[],exTeams:[],modes:{wwf:'user',wwe:'user',wcw:'ai',alt:'ai'},budget:{},
-  settings:{apiKey:'',model:'claude-sonnet-5-5',aiStoriesForUser:true,autoRenew:true,women:false},lib:seedLib(),teamRev:1,showRev:1,divRev:1,ppvRev:1,mitbRev:1,aewRev:1,calRev:1,fmtRev:1,wweRev:1,dayRev:1,tourn:[]};
+  settings:{apiKey:'',model:'claude-sonnet-5-5',aiStoriesForUser:true,autoRenew:true,women:false},lib:seedLib(),teamRev:1,showRev:1,divRev:1,ppvRev:1,mitbRev:1,aewRev:1,calRev:1,fmtRev:1,wweRev:1,dayRev:1,rankRev:1,tourn:[]};
  PROMOS=S.promos;libUpdate();
  Object.entries(ROSTER).forEach(([p,list])=>list.forEach(r=>S.wrestlers.push(mkW(r,p==='fa'?null:p))));
  S.wrestlers.forEach(w=>{if(w.promo&&P(w.promo)&&!rosterIds(w.promo).includes(w.brand))w.brand=rosterIds(w.promo)[0]});
@@ -572,6 +577,7 @@ function newUniverse(){
  PROMOS.forEach(p=>S.budget[p.id]=Math.round(payroll(p.id)*1.2/1000)*1000);
  ensureCalendar(22);
  PROMOS.forEach(p=>fillStories(p.id));
+ snapRankings();
  news('Welcome to your universe. Book the card, set winners in 2K, log results, and advance the week.',null,'g');
 }
 function showsUpgrade(){
@@ -608,6 +614,7 @@ function migrate(){
  if((S.aewRev||0)<1){aewUpgrade();S.aewRev=1}
  if((S.calRev||0)<1){PROMOS.forEach(p=>{const st=PPV_SETS.find(x=>x.promo===p.id);if(!st)return;p.ppvs=st.list.map(([wy,n,fm])=>({id:'p_'+uid(),name:n,wy,day:st.day,brands:p.rosters.map(r=>r.id),fmt:fm}));
   S.events=S.events.filter(e=>!(e.promo===p.id&&e.type==='ppv'&&!e.played&&!e.matches.some(m=>m.result)));resched(p.id)});S.calRev=1;S.ppvRev=1;news('New PPV calendars: every promotion now runs its own branded PPVs with a Royal Rumble, a "Mania", King of the Ring, Money in the Bank and Night of Champions built in.',null,'g')}
+ if((S.rankRev||0)<1){snapRankings();S.rankRev=1}
  if((S.dayRev||0)<1){const D={s_raw_war:0,s_sdx:5,s_raw:1,s_sd:4,s_nitro:0,s_thunder:3,s_dyn:2,s_col:5};PROMOS.forEach(p=>{p.shows.forEach(x=>{if(D[x.id]!=null)x.day=D[x.id];if(x.name==='Sunday Night Heat')x.name='Heat'});resched(p.id)});S.dayRev=1}
  if((S.wweRev||0)<1){wweUpgrade();S.wweRev=1}
  if((S.fmtRev||0)<1){[['wwe','Survivor Series'],['alt','WrestleDream']].forEach(([pid,n])=>{const pp=P(pid)?.ppvs.find(x=>x.name===n);if(pp)pp.fmt='survivor'});S.fmtRev=1}
@@ -656,6 +663,22 @@ function rebalanceDivs(pid){
 }
 // the occasional outside contender comes up from the division just below, never down from the main event
 function divBelow(t,list){const ds=divTitles(t.promo),i=ds.indexOf(t);if(i<0||i>=ds.length-1)return null;const d=list.filter(w=>w.div===ds[i+1].id);return d.length?d:null}
+/* ---- power rankings ---- */
+const recNet=r=>(r||[]).reduce((a,x)=>a+(x==='W'?1:-1),0);
+const recStr=r=>{r=r||[];const W2=r.filter(x=>x==='W').length;return `${W2}-${r.length-W2}`};
+const power=w=>w?w.pop*.35+w.ovr*.25+w.mom*.3+recNet(w.rec)*2.5+Math.min(w.streak||0,6)*1.5-(w.status!=='active'?40:0):0;
+const teamPower=t=>avg(t.members.map(i=>power(W(i))))+recNet(t.rec)*2.5-(t.members.some(i=>W(i)?.status!=='active')?40:0);
+function divRanking(t){
+ if(t.kind==='tag')return S.teams.filter(x=>x.members.length===2&&teamPromo(x)===t.promo&&x.id!==t.holder).sort((a,b)=>teamPower(b)-teamPower(a));
+ const h=holderIds(t);return S.wrestlers.filter(w=>w.promo===t.promo&&w.div===t.id&&singlesOk(w)&&canWrestle(w)&&!h.includes(w.id)).sort((a,b)=>power(b)-power(a));
+}
+function snapRankings(){// weekly snapshot used for movement arrows; announces new #1 contenders in each World division
+ PROMOS.forEach(p=>divTitles(p.id).concat(tagDivTitle(p.id)||[]).forEach(t=>{const r=divRanking(t),top=r[0];
+  if(top&&t.div&&t.tier===1&&t.kind!=='tag'&&top.prk&&top.prk!==1)news(`Power rankings: ${top.name} is the new #1 contender for the ${t.name}.`,p.id,'g');
+  r.forEach((x,i)=>{x.prkPrev=x.prk;x.prk=i+1})}));
+}
+// the #1 contender gets the shot about half the time; otherwise someone near the top of the rankings
+function pickContender(t,pool,isTeam){const f=isTeam?teamPower:power;const srt=pool.slice().sort((a,b)=>f(b)-f(a));return Math.random()<.5?srt[0]:weightedTop(srt,f)}
 // title contenders come from that belt's division; defended-only belts are open to everyone below the main event
 function divPref(t,list){
  if(t.kind==='tag')return list;
@@ -811,8 +834,8 @@ function rivalFor(a,pool){const o=pool.filter(w=>w.id!==a.id&&w.align!==a.align)
 function titlesIn(promo,brand,f){return S.titles.filter(t=>t.promo===promo&&t.holder&&t.tier<4&&!S.stories.some(s=>s.status==='active'&&s.titleId===t.id)&&holderIds(t).length&&holderIds(t).every(i=>{const w=W(i);return w&&w.status==='active'&&!inStory(i)&&inRoster(w,brand)})&&(!f||f(t)))}
 function challengerFor(t,brand){
  const h=holderIds(t);
- if(t.kind==='tag'){const c=S.teams.filter(x=>x.id!==t.holder&&teamPromo(x)===t.promo&&teamG(x)===t.g&&x.members.length===h.length&&freeTeam(x)&&x.members.every(i=>inRoster(W(i),brand)));return c.length?weightedTop(c,teamStar).members.slice():null}
- const champ=W(h[0]);const c=divPref(t,cwFilter(t,freePool(t.promo,brand,champ.g).filter(w=>w.id!==champ.id&&!champTitles(w.id).length)));const o=c.filter(w=>w.align!==champ.align);const src=o.length>=2?o:c;return src.length?[weightedTop(src,star).id]:null;
+ if(t.kind==='tag'){const c=S.teams.filter(x=>x.id!==t.holder&&teamPromo(x)===t.promo&&teamG(x)===t.g&&x.members.length===h.length&&freeTeam(x)&&x.members.every(i=>inRoster(W(i),brand)));return c.length?pickContender(t,c,true).members.slice():null}
+ const champ=W(h[0]);const c=divPref(t,cwFilter(t,freePool(t.promo,brand,champ.g).filter(w=>w.id!==champ.id&&!champTitles(w.id).length)));const o=c.filter(w=>w.align!==champ.align);const src=t.div?c:(o.length>=2?o:c);return src.length?[(t.div?pickContender(t,src):weightedTop(src,star)).id]:null;
 }
 function nextPPV(promo,need,gap){
  ensureCalendar(S.week+24);
@@ -954,9 +977,9 @@ function mkMatch(ev,type,sides,x={}){
 }
 function challenger(t,R,used){
  const h=holderIds(t);
- if(t.kind==='tag'){const ts=S.teams.filter(x=>x.id!==t.holder&&teamG(x)===t.g&&x.members.length===h.length&&x.members.every(i=>R.some(w=>w.id===i)&&!used.has(i)));return ts.length?weightedTop(ts,teamStar).members.slice():null}
+ if(t.kind==='tag'){const ts=S.teams.filter(x=>x.id!==t.holder&&teamG(x)===t.g&&x.members.length===h.length&&x.members.every(i=>R.some(w=>w.id===i)&&!used.has(i)));return ts.length?pickContender(t,ts,true).members.slice():null}
  const champ=W(h[0]);const c0=cwFilter(t,R.filter(w=>singlesOk(w)&&w.g===t.kind&&!used.has(w.id)&&!h.includes(w.id)&&!champTitles(w.id).length)),c=t.div&&Math.random()<.15?(divBelow(t,c0)||divPref(t,c0)):divPref(t,c0);
- const o=c.filter(w=>w.align!==champ.align);const pool=o.length?o:c;return pool.length?[weightedTop(pool,star).id]:null;
+ const o=c.filter(w=>w.align!==champ.align);const pool=t.div?c:(o.length?o:c);return pool.length?[(t.div?pickContender(t,pool):weightedTop(pool,star)).id]:null;
 }
 function aiBook(ev){
  let R=S.wrestlers.filter(w=>eligible(w,ev)&&w.status==='active');
@@ -1175,9 +1198,9 @@ function applyResult(m,ev,r){
  const wi=r.side,win=m.sides[wi],losers=m.sides.filter((_,i)=>i!==wi),dq=DQCO.includes(r.method);
  const planned=m.call?m.call.side:null,upset=planned!=null&&planned!==wi&&avg(losers.flat().map(i=>star(W(i))))-avg(win.map(i=>star(W(i))))>6;
  let stars=r.stars!=null&&r.stars!==''?+r.stars:Math.round(clamp((avg(all.map(w=>w.ovr))-62)/7+(TB[m.type]||0)+(s?s.heat/45:0)+(ppv?.35:0)+(m.titleId?.2:0)-(dq?.5:0)+rnd(-.7,.6),.5,5)*4)/4;
- win.forEach(i=>{const w=W(i);w.w++;w.streak++;w.mom=clamp(w.mom+(ppv?14:8)*(dq?.5:1)+(upset?6:0),-100,100);w.morale=clamp(w.morale+3);if(stars>=3.5)w.pop=clamp(w.pop+rnd(.3,1.5),1,100)});
- losers.flat().forEach(i=>{const w=W(i);w.l++;w.streak=0;w.mom=clamp(w.mom-(ppv?10:6)*(dq?.5:1),-100,100);w.morale=clamp(w.morale-2);if(stars>=4)w.pop=clamp(w.pop+rnd(0,.6),1,100)});
- const tw=teamFor(win);if(tw)tw.w++;losers.forEach(l=>{const t=teamFor(l);if(t)t.l++});
+ win.forEach(i=>{const w=W(i);w.w++;w.streak++;w.rec=(w.rec||[]).concat('W').slice(-10);w.mom=clamp(w.mom+(ppv?14:8)*(dq?.5:1)+(upset?6:0),-100,100);w.morale=clamp(w.morale+3);if(stars>=3.5)w.pop=clamp(w.pop+rnd(.3,1.5),1,100)});
+ losers.flat().forEach(i=>{const w=W(i);w.l++;w.streak=0;w.rec=(w.rec||[]).concat('L').slice(-10);w.mom=clamp(w.mom-(ppv?10:6)*(dq?.5:1),-100,100);w.morale=clamp(w.morale-2);if(stars>=4)w.pop=clamp(w.pop+rnd(0,.6),1,100)});
+ const tw=teamFor(win);if(tw){tw.w++;tw.rec=(tw.rec||[]).concat('W').slice(-10)}losers.forEach(l=>{const t=teamFor(l);if(t){t.l++;t.rec=(t.rec||[]).concat('L').slice(-10)}});
  if(upset)news(`Upset! ${sideLabel(win)} beats ${sideLabel(losers[0])} on ${ev.name}.`,ev.promo,'g');
  let txt=`${sideLabel(win)} def. ${losers.map(sideLabel).join(', ')} ${MTXT[r.method]??(r.method?'— '+r.method:'')}`.trim();
  const rw=r.run&&W(r.run.who);
@@ -1233,7 +1256,7 @@ function leave(w,why){
 function needScore(pid,g){const p=P(pid);const tgtM=p.rosters.length>1?16*p.rosters.length:Math.round(p.prestige/3),tgt=g==='M'?tgtM:Math.round(tgtM/2.2);return clamp((tgt-S.wrestlers.filter(x=>x.promo===pid&&x.g===g).length)/10,0,.6)}
 function weekly(){
  PROMOS.forEach(p=>assignDivs(p.id,false));if(S.week%8===0)PROMOS.forEach(p=>rebalanceDivs(p.id));
- kotrSetup();
+ kotrSetup();snapRankings();
  S.wrestlers.forEach(w=>{
   if(w.inj>0){w.inj--;if(!w.inj){w.status='active';w.returned=S.week;if(w.promo)news(`${w.name} ${w.away?'returns to TV':'has been cleared to return'}.`,w.promo,'g');w.away=false}}
   if(w.promo&&w.status==='active')w.morale=clamp(w.morale+(w.lastBooked===S.week?1:-1.5)+(champTitles(w.id).length?1:0));
@@ -1498,14 +1521,17 @@ function vRoster(){
  }else if(seg==='divs'){
   const ds=divTitles(UI.f),tg=tagDivTitle(UI.f);
   if(!ds.length&&!tg)h+='<div class="empty">No division belts yet. Open a title in Titles and set "Division belt" to Yes.</div>';
-  ds.forEach(t=>{const l=S.wrestlers.filter(w=>w.promo===UI.f&&w.div===t.id&&singlesOk(w)).sort((a,b)=>star(b)-star(a));
-   h+=`<h3>${tIcon(t)} ${esc(divName(t))} division (${l.length})</h3><div class="sm mute" style="margin:-4px 0 6px">Champion: ${esc(holderLabel(t))}${t.holder?` · ${S.week-t.since} wks`:''}</div>`+(l.map(wRow).join('')||'<div class="empty">Nobody here yet</div>')});
-  if(tg){const ts=S.teams.filter(x=>teamPromo(x)===UI.f&&x.members.length===2).sort((a,b)=>teamStar(b)-teamStar(a));
-   h+=`<h3>${BELT_I} Tag team division (${ts.length} teams)</h3><div class="sm mute" style="margin:-4px 0 6px">Champions: ${esc(holderLabel(tg))}</div>`+(ts.map(x=>`<div class="evrow" data-act="openTeam" data-id="${x.id}"><div class="grow"><div class="ttl ell">${S.titles.some(z=>z.holder===x.id)?'<span class="belt">'+BELT_I+'</span> ':''}${esc(x.name)}</div><div class="sm mute ell">${x.members.map(i=>esc(W(i)?.name)).join(' & ')} · ${x.w}-${x.l}</div></div></div>`).join('')||'<div class="empty">No tag teams</div>')}
+  const mv=(prev,now)=>prev==null?'<div class="mv">New</div>':prev>now?`<div class="mv up">▲${prev-now}</div>`:prev<now?`<div class="mv dn">▼${now-prev}</div>`:'<div class="mv">–</div>';
+  const rkRow=(w,i)=>`<div class="evrow" data-act="openW" data-id="${w.id}"><div class="rk${i<3?' top':''}">${i+1}</div><div class="grow"><div class="ttl ell">${esc(w.name)} <span class="badge ${w.align}">${w.align==='F'?'Face':'Heel'}</span>${w.status!=='active'?` <span class="badge H">${w.away?'Away':'Injured'}</span>`:''}</div><div class="sm mute ell">${i===0?'<span class="belt" style="font-weight:600">#1 contender</span> · ':''}Last 10: ${recStr(w.rec)}${w.streak>1?` · won ${w.streak} straight`:''} · OVR ${w.ovr} · POP ${Math.round(w.pop)}</div></div>${mv(w.prkPrev??w.prk,i+1)}</div>`;
+  const chRow=(t)=>{const hs=holderIds(t).map(W).filter(Boolean);return hs.length?`<div class="evrow champ" ${t.kind==='tag'?`data-act="openTeam" data-id="${t.holder}"`:`data-act="openW" data-id="${hs[0].id}"`}><div class="rk top">${tIcon(t)}</div><div class="grow"><div class="ttl ell">${esc(holderLabel(t))}</div><div class="sm mute ell">Champion · ${S.week-t.since} wks${t.kind!=='tag'?` · Last 10: ${recStr(hs[0].rec)}`:''}</div></div></div>`:`<div class="evrow champ"><div class="rk top">${tIcon(t)}</div><div class="grow"><div class="ttl">Vacant</div><div class="sm mute">The top contenders will fight for it at the next PPV</div></div></div>`};
+  ds.forEach(t=>{const l=divRanking(t);
+   h+=`<h3>${esc(divName(t))} division</h3>`+chRow(t)+(l.map(rkRow).join('')||'<div class="empty">Nobody here yet</div>')});
+  if(tg){const ts=divRanking(tg);
+   h+=`<h3>Tag team division</h3>`+chRow(tg)+(ts.map((x,i)=>`<div class="evrow" data-act="openTeam" data-id="${x.id}"><div class="rk${i<3?' top':''}">${i+1}</div><div class="grow"><div class="ttl ell">${esc(x.name)}</div><div class="sm mute ell">${i===0?'<span class="belt" style="font-weight:600">#1 contenders</span> · ':''}${x.members.map(k=>esc(W(k)?.name)).join(' & ')} · Last 10: ${recStr(x.rec)}</div></div>${mv(x.prkPrev??x.prk,i+1)}</div>`).join('')||'<div class="empty">No tag teams</div>')}
   const ex=S.titles.filter(t=>t.promo===UI.f&&!t.div&&t.tier<4);
   if(ex.length)h+=`<h3>Defended-only belts</h3><div class="sm mute" style="margin:-4px 0 6px">Not a division. Anyone outside the main event can challenge, and they pop up as open challenges on TV.</div>`+ex.map(t=>`<div class="evrow" data-act="openTitle" data-id="${t.id}"><div class="grow"><div class="ttl ell"><span class="belt">${tIcon(t)}</span> ${esc(t.name)}</div><div class="sm mute ell">${esc(holderLabel(t))}${t.holder?` · ${S.week-t.since} wks`:''}</div></div></div>`).join('');
   const un=S.wrestlers.filter(w=>w.promo===UI.f&&canWrestle(w)&&!divOk(w));if(un.length)h+=`<h3>No division yet</h3>`+un.map(wRow).join('');
-  h+=`<div class="hint">The booker places new arrivals by rating and shakes up divisions every 8 weeks based on momentum. To pin someone to a division, open them and pick it under "Title division".</div>`;
+  h+=`<div class="hint">Rankings come from popularity, overall, momentum and the last 10 results, and the arrows show movement since last week. The #1 contender gets about half of all title shots. Every 8 weeks the booker can move hot acts up a division. To pin someone, open them and pick a "Title division".</div>`;
  }else if(seg==='teams'){
   h+=`<div class="btns" style="margin-bottom:6px"><button class="btn s" data-act="newTeam">+ New team / faction</button></div>`;
   const l=S.teams.filter(t=>teamPromo(t)===UI.f);
