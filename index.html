@@ -630,9 +630,9 @@ function rebalanceDivs(pid){
   const lo=mem(ds[i]).filter(w=>w.status==='active').sort((a,b)=>heat(b)-heat(a)),up=mem(ds[i-1]).sort((a,b)=>heat(a)-heat(b));
   const best=lo[0],worst=up[0],upS=S.wrestlers.filter(w=>w.promo===pid&&w.div===ds[i-1].id&&singlesOk(w)).map(star).sort((a,b)=>a-b),med=upS.length?upS[Math.floor(upS.length/2)]:0;
   const nLo=S.wrestlers.filter(w=>w.promo===pid&&w.div===ds[i].id).length,nUp=S.wrestlers.filter(w=>w.promo===pid&&w.div===ds[i-1].id).length;
-  if(best&&(!worst||nLo>nUp*1.6)&&(i>1||nUp<8)&&star(best)>=med-6){best.div=ds[i-1].id;moved.add(best.id);news(`${P(pid).name}: ${best.name} is promoted to the ${divName(ds[i-1])} division.`,pid,'g');continue}
+  if(best&&(!worst||nLo>nUp*1.6)&&(i>1||nUp<8)&&star(best)>=med-6){best.div=ds[i-1].id;best.divPromo=S.week;moved.add(best.id);news(`${P(pid).name}: ${best.name} is promoted to the ${divName(ds[i-1])} division.`,pid,'g');continue}
   const low=up.filter(w=>star(w)<med&&(i>1||w.pop<85)),wk=low[0];if(i===1&&best&&best.pop<78)continue;// headliners (85+ popularity) never get bumped out of the main event
-  if(best&&wk&&(star(best)>med||(heat(best)>heat(wk)+2&&star(best)>star(wk)-8))){const worst=wk;best.div=ds[i-1].id;worst.div=ds[i].id;moved.add(best.id);moved.add(worst.id);news(`${P(pid).name} shake-up: ${best.name} moves up to the ${divName(ds[i-1])} division, and ${worst.name} drops to the ${divName(ds[i])} division.`,pid,'g')}
+  if(best&&wk&&(star(best)>med||(heat(best)>heat(wk)+2&&star(best)>star(wk)-8))){const worst=wk;best.div=ds[i-1].id;best.divPromo=S.week;worst.div=ds[i].id;moved.add(best.id);moved.add(worst.id);news(`${P(pid).name} shake-up: ${best.name} moves up to the ${divName(ds[i-1])} division, and ${worst.name} drops to the ${divName(ds[i])} division.`,pid,'g')}
  }
 }
 // the occasional outside contender comes up from the division just below, never down from the main event
@@ -818,7 +818,7 @@ function twist(s){
  if(k==='third'&&singles&&s.sides.length===2&&tp.length&&!s.reveal){const x=weightedTop(tp,star);s.sides.push([x.id]);s.allies.push([]);s.match='Triple Threat';s.twists++;return fill(pick(TW.third),{...ctx,X:x.name})}
  if(k==='ally'&&pool.length){const si=ri(0,s.sides.length-1),al=W(s.sides[si][0])?.align,c=pool.filter(w=>w.align===al);if(!c.length)return null;const x=pick(c);s.allies[si].push(x.id);s.twists++;return fill(pick(TW.ally),{...ctx,X:x.name,SIDE:sideLabelS(s,si),OTHER:sideLabelS(s,si?0:1)})}
  if(k==='ref'&&pool.length){const x=pick(pool);s.ref=x.id;s.twists++;return fill(pick(TW.ref),{...ctx,X:x.name})}
- if(k==='turn'&&!s.reveal){const w=pick(ws);if(!w)return null;w.align=w.align==='F'?'H':'F';s.twists++;news(`${w.name} has turned ${w.align==='H'?'heel':'face'}!`,s.promo,'s');return fill(pick(TW.turn),{...ctx,X:w.name,AL:w.align==='H'?'heel':'face'})}
+ if(k==='turn'&&!s.reveal){const w=pick(ws);if(!w)return null;w.align=w.align==='F'?'H':'F';w.turnPromo=S.week;s.twists++;news(`${w.name} has turned ${w.align==='H'?'heel':'face'}!`,s.promo,'s');return fill(pick(TW.turn),{...ctx,X:w.name,AL:w.align==='H'?'heel':'face'})}
  if(k==='hurt'){s.twists++;return fill(pick(TW.hurt),ctx)}
  return null;
 }
@@ -1018,11 +1018,15 @@ function aiBook(ev){
   });
   let n=0;while(ev.matches.length<(ssWWF||fm==='snme'?6:fm==='noc'?7:8)&&n++<14)filler();
  }else{
+  if(!minor){const tw=R.find(w=>w.turnPromo&&!used.has(w.id)&&S.week-w.turnPromo<=2),dw=R.find(w=>w.divPromo&&!used.has(w.id)&&w!==tw);
+   if(tw){const pm=add('Promo Segment',[[tw.id]],{note:`${tw.name} explains the turn`});pm.promo={kind:'Self-Promo',out:tw.align==='H'?'Heel turn':'Face turn'};delete tw.turnPromo}
+   if(dw&&TI(dw.div)){const pm=add('Promo Segment',[[dw.id]],{note:`${dw.name} moves up`});pm.promo={kind:'Self-Promo',out:`Division change — ${divName(TI(dw.div))} division`};delete dw.divPromo}}
   shuffle(stories.filter(s=>s.payoffId!==ev.id)).slice(0,minor?ri(1,2):3).forEach(s=>{
    const flat=s.sides.flat();
-   if(!ok(flat)){const present=s.sides.filter(sd=>ok(sd));if(present.length)add('Promo Segment',[present[0].slice()],{storyId:s.id});return}
+   const pay=EV(s.payoffId)?.name||'the next PLE',tt=s.titleId&&TI(s.titleId);
+   if(!ok(flat)){const present=s.sides.filter(sd=>ok(sd));if(present.length){const pm=add('Promo Segment',[present[0].slice()],{storyId:s.id});const rv=s.sides.find(sd=>sd!==present[0]);pm.promo={kind:'Self-Promo',out:`Self-imposed challenge — vows to beat ${rv?sideLabel(rv):'his rival'} at ${pay}`}}return}
    const r=Math.random();
-   if(r<.45){add('Promo Segment',s.sides.map(x=>x.slice()),{storyId:s.id});return}
+   if(r<.45){const pm=add('Promo Segment',s.sides.map(x=>x.slice()),{storyId:s.id});pm.promo={kind:'Call-Out / Interrupt',out:tt?(holderIds(tt).some(i=>s.sides[0].includes(i))?`Accept a title challenge for ${pay}`:`Title challenge for ${pay}`):`Pick the match type: ${s.match||'Singles'} at ${pay}`};return}
    if(r<.85){
     const side=pick(s.sides);
     if(side.length===1){const me=W(side[0]);const o=freeS(me.g).filter(w=>!flat.includes(w.id));if(o.length)add('Singles',[side.slice(),[weightedTop(o,star).id]],{link:s.id,note:'Feud: '+s.name})}
@@ -1034,11 +1038,11 @@ function aiBook(ev){
   });
   if(Math.random()<(minor?.15:.35)){
    const ts=S.titles.filter(t=>titleFits(t,ev)&&t.holder&&t.tier===2&&ok(holderIds(t)));
-   if(ts.length){const t=pick(ts),opp=challenger(t,R,used);if(opp)add(t.kind==='tag'?'Tag Team':'Singles',[opp,holderIds(t).slice()],{titleId:t.id})}
+   if(ts.length){const t=pick(ts),opp=challenger(t,R,used);if(opp){const om=add(t.kind==='tag'?'Tag Team':'Singles',[holderIds(t).slice(),opp],{titleId:t.id,note:'Open Challenge'});om.promo={kind:'Open Challenge',out:`${holderLabel(t)} ${t.kind==='tag'?'defend':'defends'} the ${short(t.name)} — ${sideLabel(opp)} ${t.kind==='tag'?'answer':'answers'}`}}}
   }
   if(Math.random()<(minor?.3:.18)){// defended-only belts (Hardcore, Cruiserweight, X Division...) pop up on TV
    const ts=S.titles.filter(t=>titleFits(t,ev)&&t.holder&&t.tier===3&&!t.div&&!ev.matches.some(m=>m.titleId===t.id)&&ok(holderIds(t)));
-   if(ts.length){const t=pick(ts),opp=challenger(t,R,used),hc=/hardcore/i.test(t.name);if(opp)add(t.kind==='tag'?'Tag Team':hc?'Extreme Rules':'Singles',[opp,holderIds(t).slice()],{titleId:t.id,note:hc?'Hardcore title — anything goes':'Open challenge'})}
+   if(ts.length){const t=pick(ts),opp=challenger(t,R,used),hc=/hardcore/i.test(t.name);if(opp){const om=add(t.kind==='tag'?'Tag Team':hc?'Extreme Rules':'Singles',[holderIds(t).slice(),opp],{titleId:t.id,note:hc?'Hardcore title — anything goes':'Open Challenge'});om.promo={kind:'Open Challenge',out:`${holderLabel(t)} ${t.kind==='tag'?'defend':'defends'} the ${short(t.name)} — ${sideLabel(opp)} ${t.kind==='tag'?'answer':'answers'}`}}}
   }
   let n=0;const cap=minor?4:6;while(ev.matches.length<cap&&n++<14)filler();
  }
@@ -1048,6 +1052,8 @@ function aiBook(ev){
  fx.filter(m=>!m.tourn||m.tourn.round!=='fin').forEach((m,k)=>ev.matches.splice(Math.min(ev.matches.length,1+k*2),0,m));
  fx.filter(m=>m.tourn&&m.tourn.round==='fin').forEach(m=>ev.matches.splice(Math.max(0,ev.matches.length-1),0,m));
  ev.matches.forEach(m=>m.call=bookerCall(m,ev));
+ const main=[...ev.matches].reverse().find(m=>m.type!=='Promo Segment'&&m.sides.length===2);
+ if(main&&(ev.type==='ppv'?Math.random()<.4:showTier(ev)!=='minor'&&Math.random()<.6))main.pmi=pmiFor(main,ev);
 }
 
 /* ================= booker's call: winner + optional run-in (no finishes) ================= */
@@ -1118,6 +1124,17 @@ function quickSim(m,ev){
  const run=plannedRun(m,ev);
  applyResult(m,ev,{side:plannedSide(m,ev),method:randMethod(m,run),run,stars:null,src:'sim'});
 }
+// WWE 2K26 Universe promo types
+const PROMO_TYPES=['Self-Promo','Call-Out / Interrupt','Open Challenge','Post-Match Interview'];
+const PROMO_OUT={'Self-Promo':['Self-imposed challenge','Heel turn','Face turn','Division change'],'Call-Out / Interrupt':['Pick the match type','Title challenge for the next PLE','Accept a title challenge for the next PLE'],'Open Challenge':['Spontaneous title defense'],'Post-Match Interview':['Issue a title challenge','#1 contender talk','Division change']};
+function promoLine(m){const p=m.promo;if(!p)return '';return `🎤 In 2K pick <b>${esc(p.kind)}</b>${p.out?` → ${esc(p.out)}`:''}`}
+function pmiFor(m,ev){// post-match interview: winner speaks, loser interrupts
+ const a=W(m.sides[0][0]),b=W(m.sides[1]?.[0]);if(!a||!b)return null;
+ const t=m.titleId&&TI(m.titleId),s=m.storyId&&ST(m.storyId)||m.link&&ST(m.link);
+ const topic=t?(t.tier===1?'#1 contender talk':'Issue a title challenge'):s?'Issue a title challenge':pick(['#1 contender talk','Issue a title challenge','Division change']);
+ const react=s||a.align!==b.align?(Math.random()<.65?'Brawl':'Staredown'):(Math.random()<.6?'Handshake':'Staredown');
+ return {topic:s&&!t?`Call out the rival for ${EV(s.payoffId)?.name||'the next PLE'}`:topic,react};
+}
 function segment(m,ev){
  const all=m.sides.flat().map(W).filter(Boolean);all.forEach(w=>w.lastBooked=S.week);
  let s=m.storyId?ST(m.storyId):null;
@@ -1127,6 +1144,7 @@ function segment(m,ev){
  let txt;
  if(s&&s.status==='active'){txt=genBeat(s);s.beats.push({w:S.week,ev:ev.name,txt});s.heat=clamp(s.heat+ri(4,9))}
  else txt=`${m.sides.map(sideLabel).join(' and ')} cut a fiery promo.`;
+ if(m.promo)txt=`${m.promo.kind}${m.promo.out?' ('+m.promo.out+')':''}: `+txt;
  if(m.note)txt+=` (${m.note})`;
  all.forEach(w=>w.mom=clamp(w.mom+2,-100,100));
  m.result={seg:1,stars:Math.round(clamp((avg(all.map(w=>w.pop))-55)/9+(s?s.heat/50:0)+rnd(-.4,.4),.5,5)*4)/4,txt,src:'sim'};
@@ -1244,7 +1262,7 @@ function weekly(){
   for(let i=0;i<2;i++){const g=womenOn()&&Math.random()<.35?'F':'M';let nm,tries=0;do{nm=pick(g==='M'?FN_M:FN_F)+' '+pick(LN)}while(byName(nm)&&tries++<30);if(byName(nm))continue;const w=mkW([nm,g,null,pick(['F','H']),ri(62,77),ri(35,60),ri(21,33)],null);w.lastPromo=null;w.src='Indie';S.wrestlers.push(w);news(`Indie standout ${w.name} is drawing interest from the majors.`,null,'c')}
  }
  PROMOS.filter(p=>S.modes[p.id]==='ai').forEach(p=>{
-  if(Math.random()<.07){const c=S.wrestlers.filter(w=>w.promo===p.id&&w.mom<-20&&!champTitles(w.id).length&&!inStory(w.id));if(c.length){const w=pick(c);w.align=w.align==='F'?'H':'F';w.mom=15;news(`${w.name} shocks ${p.name} with a ${w.align==='H'?'heel':'face'} turn!`,p.id,'s')}}
+  if(Math.random()<.07){const c=S.wrestlers.filter(w=>w.promo===p.id&&w.mom<-20&&!champTitles(w.id).length&&!inStory(w.id));if(c.length){const w=pick(c);w.align=w.align==='F'?'H':'F';w.turnPromo=S.week;w.mom=15;news(`${w.name} shocks ${p.name} with a ${w.align==='H'?'heel':'face'} turn!`,p.id,'s')}}
  });
  S.stories.filter(s=>s.status==='active').forEach(s=>{
   if(S.week-s.start>20){s.status='ended';s.beats.push({w:S.week,ev:'Booking',txt:'The storyline quietly fizzles out.'});return}
@@ -1527,6 +1545,7 @@ function brandsOpts(pid,sel){const p=P(pid);const opts=p.rosters.map(r=>[r.id,r.
 function matchCard(ev,m,i){
  const t=m.titleId&&TI(m.titleId),s=m.storyId&&ST(m.storyId),seg=m.type==='Promo Segment',isMain=i===ev.matches.length-1&&ev.matches.length>2;
  let h=`<div class="match"><div class="sm mute">${isMain?'<span class="badge" style="background:var(--acc);color:#fff">MAIN EVENT</span> ':''}${esc(m.type)}${m.note?' · '+esc(m.note):''}</div>
+ ${m.promo?`<div class="call" style="margin-top:6px">${promoLine(m)}</div>`:''}
  ${t||s?`<div style="margin-top:4px">${t?`<span class="badge belt">${tIcon(t)} ${esc(short(t.name))}</span> `:''}${s?`<span class="badge">📖 ${esc(s.name)}</span>`:''}</div>`:''}
  <div class="vs" style="margin-top:5px">${m.sides.map((sd,si)=>`<span class="${m.result&&!seg&&m.result.side===si?'win':''}">${esc(sideLabel(sd))}</span>`).join(' <span class="mute">vs</span> ')}</div>`;
  if(m.result)h+=`<div class="sm" style="margin-top:6px">${seg?'🎤 ':'✅ '}${esc(m.result.txt)}</div><div class="stars sm" style="margin-top:3px">${starStr(m.result.stars)} <span class="mute" style="font-weight:500">${m.result.src==='2k'?'· from 2K':'· estimated'}</span></div>`;
@@ -1540,6 +1559,7 @@ function matchCard(ev,m,i){
    <div class="grid2"><div><label>Winner (set in 2K)</label><select onchange="setPick('${m.id}',this.value)"><option value="ai" ${m.pick==='ai'?'selected':''}>Booker's call</option>${m.sides.map((sd,si)=>`<option value="${si}" ${m.pick===si?'selected':''}>${esc(sideLabel(sd))}</option>`).join('')}<option value="game" ${m.pick==='game'?'selected':''}>Let the game decide</option></select></div>
    <div><label>Run-in (optional)</label><select onchange="setRun('${m.id}',this.value)"><option value="ai" ${runSel==='ai'?'selected':''}>${cr?'Booker\'s suggestion':'Booker decides (none)'}</option><option value="none" ${runSel==='none'?'selected':''}>No run-in</option>${R.map(w=>`<option value="${w.id}" ${runSel===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div></div>
    ${m.run?`<label>Run-in helps</label><select onchange="setRunFor('${m.id}',this.value)">${m.sides.map((sd,si)=>`<option value="${si}" ${m.run.for===si?'selected':''}>${esc(sideLabel(sd))}</option>`).join('')}</select>`:''}
+   ${m.pmi?`<div class="call">🎙️ After the match: <b>Post-Match Interview</b> — winner: ${esc(m.pmi.topic)} · loser interrupts: <b>${esc(m.pmi.react)}</b></div>`:''}
    <div class="hint">You set the winner${run?' and the run-in':''} in 2K. The finish (pin, submission, DQ, count-out) is up to the game — log it after.</div>`;
   }
   h+=`<div class="btns" style="margin-top:8px">${seg?`<button class="btn s" data-act="simMatch" data-id="${m.id}">Run segment</button>`:`<button class="btn s p" data-act="logResult" data-id="${m.id}">Log 2K result</button><button class="btn s" data-act="simMatch" data-id="${m.id}">Quick sim</button>`}<button class="btn s g" data-act="editMatch" data-id="${m.id}">Edit</button><button class="btn s g" data-act="moveMatch" data-id="${m.id}" data-d="-1">▲</button><button class="btn s g" data-act="moveMatch" data-id="${m.id}" data-d="1">▼</button><button class="btn s g" data-act="delMatch" data-id="${m.id}">✕</button></div>`;
@@ -1580,6 +1600,8 @@ const SHEETS={
   `<label>Match type</label><select onchange="mdType(this.value)">${MTYPES.map(t=>`<option ${t===D.type?'selected':''}>${t}</option>`).join('')}</select>
   <div class="grid2"><div><label>Sides</label><select onchange="mdShape(+this.value,null)">${[1,2,3,4,5,6,8,10,20,30].map(n=>`<option ${n===D.sides.length?'selected':''}>${n}</option>`).join('')}</select></div>
   <div><label>Per side</label><select onchange="mdShape(null,+this.value)">${[1,2,3,4,5].map(n=>`<option ${n===D.sides[0].length?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  ${D.type==='Promo Segment'?`<div class="grid2"><div><label>Promo type (2K)</label><select onchange="DRAFT.pk=this.value;DRAFT.po=(PROMO_OUT[this.value]||[''])[0];renderSheet()">${PROMO_TYPES.filter(x=>x!=='Post-Match Interview').map(x=>`<option ${x===D.pk?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label>Outcome</label><select onchange="DRAFT.po=this.value">${(PROMO_OUT[D.pk]||[]).map(x=>`<option ${D.po&&D.po.startsWith(x)?'selected':''}>${x}</option>`).join('')}</select></div></div>`:''}
   ${D.type!=='Promo Segment'?`<label>Title on the line</label><select onchange="DRAFT.titleId=this.value"><option value="">None</option>${S.titles.filter(t=>titleFits(t,ev)).map(t=>`<option value="${t.id}" ${t.id===D.titleId?'selected':''}>${esc(t.name)} (${esc(holderLabel(t))})</option>`).join('')}</select>`:''}
   ${D.sides.map((sd,si)=>`<div class="card" style="margin-top:10px"><div class="row"><b class="grow">Side ${si+1}</b>${sd.length>1?`<select style="width:auto;max-width:60%" onchange="mdTeam(${si},this.value)"><option value="">Use a team…</option>${teams.filter(t=>t.members.length===sd.length).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>`:''}</div>
    ${sd.map((id,i)=>`<select style="margin-top:6px" onchange="DRAFT.sides[${si}][${i}]=this.value">${opt(id)}</select>`).join('')}</div>`).join('')}
@@ -1871,8 +1893,8 @@ const ACT={
  openStory:d=>openSheet({k:'story',id:d.id}),
  // events & matches
  aiBook:()=>{const ev=curEv();if(ev.matches.length&&!confirm('Replace the current card with an AI-booked one?'))return;aiBook(ev);refresh();toast('Card booked')},
- addMatch:()=>{DRAFT={type:'Singles',sides:[[''],['']],titleId:'',note:'',mid:null};openSheet({k:'match',ev:UI.sheet.id},true)},
- editMatch:d=>{const m=curM(d.id);DRAFT={type:m.type,sides:m.sides.map(s=>s.slice()),titleId:m.titleId||'',note:m.note,mid:m.id};openSheet({k:'match',ev:UI.sheet.id},true)},
+ addMatch:()=>{DRAFT={type:'Singles',sides:[[''],['']],titleId:'',note:'',mid:null,pk:'Call-Out / Interrupt',po:'Pick the match type'};openSheet({k:'match',ev:UI.sheet.id},true)},
+ editMatch:d=>{const m=curM(d.id);DRAFT={type:m.type,sides:m.sides.map(s=>s.slice()),titleId:m.titleId||'',note:m.note,mid:m.id,pk:m.promo?.kind||'Call-Out / Interrupt',po:m.promo?.out||''};openSheet({k:'match',ev:UI.sheet.id},true)},
  saveMatch:()=>{
   const ev=curEv(),D=DRAFT,flat=D.sides.flat();
   if(flat.some(x=>!x))return toast('Fill every slot');
@@ -1883,6 +1905,7 @@ const ACT={
   const titleId=D.type==='Promo Segment'?null:(D.titleId||null);
   if(m){Object.assign(m,{type:D.type,sides:D.sides.map(s=>s.slice()),titleId,note:D.note,result:null,pick:'ai',link:null});delete m.run;m.storyId=detectStory(m,ev)}
   else{m=mkMatch(ev,D.type,D.sides.map(s=>s.slice()),{titleId,note:D.note});ev.matches.push(m)}
+  if(D.type==='Promo Segment'){const keep=m.promo&&m.promo.kind===D.pk&&m.promo.out&&m.promo.out.startsWith(D.po||'~');m.promo={kind:D.pk||'Self-Promo',out:keep?m.promo.out:(D.po||'')}}else if(m.promo&&m.promo.kind!=='Open Challenge')delete m.promo;
   m.call=bookerCall(m,ev);closeSheet();refresh();
  },
  delMatch:d=>{const ev=curEv();ev.matches=ev.matches.filter(m=>m.id!==d.id);refresh()},
@@ -1969,7 +1992,7 @@ const ACT={
  release:()=>{const w=W(UI.sheet.id);if(!confirm(`Release ${w.name} only? They'll hit free agency after a 4-week no-compete.`))return;const p=w.promo;news(`${P(p).name} has released ${w.name}.`,p,'c');leave(w,'Released');w.noComp=4;w.morale=clamp(w.morale-10);refresh()},
  releaseTeam:()=>{const w=W(UI.sheet.id),u=unitOf(w),p=w.promo;if(!confirm(`Release ${unitName(u)}? They hit free agency together after a 4-week no-compete.`))return;news(`${P(p).name} has released ${unitName(u)}.`,p,'c');u.forEach(i=>{const x=W(i);leave(x,'Released');x.noComp=4;x.morale=clamp(x.morale-10)});refresh()},
  injure:()=>{const w=W(UI.sheet.id);if(w.status==='injured'){w.status='active';w.inj=0;w.away=false;w.returned=S.week}else{const n=+prompt('Out for how many weeks?','4');if(!n)return;w.status='injured';w.inj=n;if(w.promo)news(`${w.name} is injured and out ~${n} weeks.`,w.promo,'g')}refresh()},
- turn:()=>{const w=W(UI.sheet.id);w.align=w.align==='F'?'H':'F';w.mom=clamp(w.mom+10,-100,100);news(`${w.name} has turned ${w.align==='H'?'heel':'face'}!`,w.promo,'s');refresh()},
+ turn:()=>{const w=W(UI.sheet.id);w.align=w.align==='F'?'H':'F';w.turnPromo=S.week;w.mom=clamp(w.mom+10,-100,100);news(`${w.name} has turned ${w.align==='H'?'heel':'face'}!`,w.promo,'s');refresh()},
  // contracts
  offer:d=>openSheet({k:'offer',id:d.id},!!UI.sheet),
  bid:d=>openSheet({k:'offer',id:d.id},!!UI.sheet),
