@@ -48,3 +48,10 @@ Major show order: hot opener, tag match, divisional title or feud match, promo s
 ## Still to do
 
 Set these as the booker's defaults per show, and add an adjustable "matches per show" setting to each show.
+
+## Finalize checklist (when Andrew says the rosters are final)
+
+1. Remove every library wrestler and team not marked Downloaded (Want, Review and No) from the Sheet and the app.
+2. Remove the base-roster 2K26 wrestlers marked No from the universe: Junkyard Dog, Islander Haku, Islander Tama, Alex Shelley, Chris Sabin, Kazuchika Okada, Kyle Fletcher, Axiom, plus any others marked No by then.
+3. Recount each promotion and set exact card sizes per show from this plan.
+4. Refresh the Sheet's Division column.
