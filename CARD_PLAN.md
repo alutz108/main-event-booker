@@ -19,10 +19,12 @@ Draft from 12/16/2026, based on the WWE 2K26 base roster plus confirmed download
 | Mon | Nitro (WCW, major) | 5 + promo |
 | Tue | Raw (WWE, major) | 6 + promo |
 | Wed | Dynamite (AEW, major) | 6 + promo |
-| Thu | Thunder (WCW, minor) | 3–4 |
+| Thu | Thunder (WCW, minor) | 3 |
 | Fri | SmackDown (WWE, minor) | 5 |
 | Sat | Heat (WWF, minor) | 4 |
-| Sat | Collision (AEW, minor) | 4–5 |
+| Sat | Collision (AEW, minor) | 5 |
+
+Every count is an exact number, because 2K match cards need a set number of matches.
 
 Major show order: hot opener, tag match, divisional title or feud match, promo segment, filler or squash match, main event.
 
@@ -31,7 +33,7 @@ Major show order: hot opener, tag match, divisional title or feud match, promo s
 | Format | Matches |
 |---|---|
 | Regular PPV | 7 (WCW 6) |
-| Night of Champions | 6–7, every belt on the line |
+| Night of Champions | 7, every belt on the line |
 | Rumble PPV | 6 + the 30-man Rumble |
 | "Mania" | 9 (WCW 8) |
 | Survivor Series format | 3 elimination matches + main event + 1 title (WCW: 2 elimination matches) |
