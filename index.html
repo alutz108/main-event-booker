@@ -625,6 +625,8 @@ function migrate(){
  if((S.calRev||0)<1){PROMOS.forEach(p=>{const st=PPV_SETS.find(x=>x.promo===p.id);if(!st)return;p.ppvs=st.list.map(([wy,n,fm])=>({id:'p_'+uid(),name:n,wy,day:st.day,brands:p.rosters.map(r=>r.id),fmt:fm}));
   S.events=S.events.filter(e=>!(e.promo===p.id&&e.type==='ppv'&&!e.played&&!e.matches.some(m=>m.result)));resched(p.id)});S.calRev=1;S.ppvRev=1;news('New PPV calendars: every promotion now runs its own branded PPVs with a Royal Rumble, a "Mania", King of the Ring, Money in the Bank and Night of Champions built in.',null,'g')}
  if((S.rankRev||0)<1){snapRankings();S.rankRev=1}
+ if((S.indieRev||0)<1){const gone=new Set(S.wrestlers.filter(w=>w.src==='Indie').map(w=>w.id));S.wrestlers.filter(w=>gone.has(w.id)&&w.promo).forEach(w=>leave(w,'Removed'));S.teams.forEach(t=>{t.members=t.members.filter(i=>!gone.has(i))});S.titles.forEach(t=>{if(t.kind==='tag'&&t.holder&&!S.teams.some(x=>x.id===t.holder&&x.members.length>1))t.holder=null});S.teams=S.teams.filter(t=>t.members.length>1);S.wrestlers=S.wrestlers.filter(w=>!gone.has(w.id));S.indieRev=1}
+ if(!S.sync)S.sync=syncSnap();
  if((S.budRev||0)<1){PROMOS.forEach(p=>{S.budget[p.id]=Math.max(S.budget[p.id]||0,Math.round(payroll(p.id)*1.12/100)*100)});S.budRev=1}
  if((S.dayRev||0)<1){const D={s_raw_war:0,s_sdx:5,s_raw:1,s_sd:4,s_nitro:0,s_thunder:3,s_dyn:2,s_col:5};PROMOS.forEach(p=>{p.shows.forEach(x=>{if(D[x.id]!=null)x.day=D[x.id];if(x.name==='Sunday Night Heat')x.name='Heat'});resched(p.id)});S.dayRev=1}
  if((S.wweRev||0)<1){wweUpgrade();S.wweRev=1}
@@ -1168,8 +1170,8 @@ function randMethod(m,run){const ms=methodsFor(m.type).filter(x=>x!=='Other');if
 function setChamp(t,ids,evName){
  if(t.kind==='tag'){let tm=teamFor(ids);if(!tm){tm={id:uid(),name:ids.map(i=>W(i).name).join(' & '),members:ids.slice(),w:0,l:0,together:teamTogether('',ids)};S.teams.push(tm)}t.holder=tm.id}
  else{t.holder=ids[0]||null;const nw=W(t.holder);if(t.div&&nw&&nw.promo===t.promo&&singlesOk(nw))nw.div=t.id}
- t.since=S.week;t.hist.unshift({h:holderLabel(t),w:S.week,ev:evName});
- if(t.tier<4&&t.kind!=='tag'){const bc=S.titles.find(b=>b.tier===4&&b.holder===t.holder);if(bc){bc.holder=null;bc.hist.unshift({h:'Cashed in by '+W(t.holder)?.name,w:S.week,ev:evName})}}
+ t.since=S.week;t.hist.unshift({h:holderLabel(t),w:S.week,ev:evName});if(S.sync&&S.modes[t.promo]==='user'){S.sync.h[t.id]=t.holder||'';if(t.kind==='tag')syncAck('t',t.holder)}
+ if(t.tier<4&&t.kind!=='tag'){const bc=S.titles.find(b=>b.tier===4&&b.holder===t.holder);if(bc){bc.holder=null;if(S.sync&&S.modes[t.promo]==='user')S.sync.h[bc.id]='';bc.hist.unshift({h:'Cashed in by '+W(t.holder)?.name,w:S.week,ev:evName})}}
 }
 function quickSim(m,ev){
  if(m.result)return;
@@ -1313,7 +1315,7 @@ function weekly(){
   }else{u.forEach(i=>W(i).faWeeks++);bids.filter(x=>!x.ai).forEach(x=>{if(Math.random()<.3)news(`${unitName(u)} ${u.length>1?'are':'is'} weighing your offer but want${u.length>1?'':'s'} more.`,x.promo,'c')})}
  });
  S.bids=S.bids.filter(b=>!b.ai&&W(b.wid)&&!W(b.wid).promo);
- if(S.week%4===0&&S.wrestlers.filter(w=>!w.promo).length<14){
+ if(S.settings.indies&&S.week%4===0&&S.wrestlers.filter(w=>!w.promo).length<14){
   for(let i=0;i<2;i++){const g=womenOn()&&Math.random()<.35?'F':'M';let nm,tries=0;do{nm=pick(g==='M'?FN_M:FN_F)+' '+pick(LN)}while(byName(nm)&&tries++<30);if(byName(nm))continue;const w=mkW([nm,g,null,pick(['F','H']),ri(62,77),ri(35,60),ri(21,33)],null);w.lastPromo=null;w.src='Indie';S.wrestlers.push(w);news(`Indie standout ${w.name} is drawing interest from the majors.`,null,'c')}
  }
  PROMOS.filter(p=>S.modes[p.id]==='ai').forEach(p=>{
@@ -1348,6 +1350,30 @@ function wDesc(id){const w=W(id);return w?`${w.name} (${w.align==='F'?'face':'he
 /* ================= persistence ================= */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — storage full or blocked')}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);migrate();return true}}catch(e){console.error(e)}return false}
+/* ---- 2K sync: what changed in the app that still has to be done in the game ---- */
+const tKey=t=>t.name+'|'+t.members.slice().sort().join(',');
+function syncSnap(){return {w:Object.fromEntries(S.wrestlers.map(w=>[w.id,[w.promo||'',w.brand||'',w.align]])),t:Object.fromEntries(S.teams.map(t=>[t.id,tKey(t)])),h:Object.fromEntries(S.titles.map(t=>[t.id,t.holder||'']))}}
+function syncList(){
+ if(!S.sync)S.sync=syncSnap();const o=S.sync,L=[];
+ S.wrestlers.forEach(w=>{const s=o.w[w.id],bits=[];
+  if(!s){if(w.promo)L.push({k:'w',id:w.id,p:w.promo,ic:'➕',txt:`Add <b>${esc(w.name)}</b> to ${esc(P(w.promo).name)}${P(w.promo).rosters.length>1?' · '+esc(brandName(w.brand)):''}`+(w.align==='H'?' as a heel':' as a face')});return}
+  const [p,b,a]=s;
+  if(p!==(w.promo||''))bits.push(w.promo?`move to ${esc(P(w.promo).name)}${P(w.promo).rosters.length>1?' · '+esc(brandName(w.brand)):''}`:`take off ${esc(P(p)?.name||'the')} roster (free agent)`);
+  else if(w.promo&&b!==(w.brand||'')&&P(w.promo).rosters.length>1)bits.push(`move to ${esc(brandName(w.brand))}`);
+  if(a!==w.align)bits.push(`turn ${w.align==='H'?'heel':'face'}`);
+  if(bits.length)L.push({k:'w',id:w.id,p:w.promo||p,ic:a!==w.align&&bits.length===1?'🔄':'➡️',txt:`<b>${esc(w.name)}</b>: ${bits.join(', ')}`});
+ });
+ S.teams.forEach(t=>{const pr=teamPromo(t);if(o.t[t.id]===tKey(t))return;const names=t.members.map(i=>esc(W(i)?.name||'?')).join(', ');
+  L.push({k:'t',id:t.id,p:pr,ic:'👥',txt:o.t[t.id]?`Update <b>${esc(t.name)}</b>: ${names}`:`Create ${t.members.length>2?'faction':'tag team'} <b>${esc(t.name)}</b> (${names})`})});
+ Object.entries(o.t).forEach(([id,k])=>{if(!TM(id))L.push({k:'t',id,p:null,ic:'✂️',txt:`Break up <b>${esc(k.split('|')[0])}</b>`})});
+ S.titles.forEach(t=>{if((o.h[t.id]??'')===(t.holder||''))return;L.push({k:'h',id:t.id,p:t.promo,ic:'🏆',txt:t.holder?`Make <b>${esc(holderLabel(t))}</b> ${esc(short(t.name))} holder`:`Vacate the <b>${esc(short(t.name))}</b>`})});
+ return L;
+}
+function syncAck(k,id){const o=S.sync;if(k==='w'){const w=W(id);if(w)o.w[id]=[w.promo||'',w.brand||'',w.align]}else if(k==='t'){const t=TM(id);if(t)o.t[id]=tKey(t);else delete o.t[id]}else if(k==='h'){const t=TI(id);o.h[id]=t?.holder||''}}
+function syncCard(){const L=syncList();if(!L.length)return '';
+ return `<div class="card" style="border:1px solid var(--gold,#b8892b)"><div class="row"><b class="grow">Update in 2K (${L.length})</b><button class="btn s" data-act="syncAll">All done</button></div>
+ <div class="sm mute" style="margin:4px 0 8px">Changes from contracts, storylines and title vacancies. Make each one in Universe mode, then tick it off.</div>
+ ${L.map(x=>`<div class="row sm" style="padding:6px 0;border-top:1px solid rgba(0,0,0,.08)"><span style="width:22px">${x.ic}</span><span class="grow">${x.p&&P(x.p)?`<span style="color:${P(x.p).color};font-weight:600">${esc(P(x.p).name)}</span> · `:''}${x.txt}</span><button class="btn s g" data-act="syncDone" data-k="${x.k}" data-id="${x.id}">✓</button></div>`).join('')}</div>`}
 function refresh(){if(S&&S.titles){factionSanitize();PROMOS.forEach(p=>assignDivs(p.id,false))}save();render();renderSheet()}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
 
@@ -1516,7 +1542,7 @@ function vHome(){
  h+=`<div class="card hero"><div class="mute sm">Year ${y-2026}, week ${wy}</div><div class="big">${fmtD(dateOf(S.week))} – ${fmtD(dateOf(S.week,6))}</div>
  <div class="btns" style="margin-top:12px"><button class="btn p" data-act="advance">Advance week ▸</button></div>
  ${pend?`<div class="sm mute" style="margin-top:8px">${pend} of your show${pend>1?'s':''} still need${pend>1?'':'s'} a card or results.</div>`:''}</div>
- <h3>This week</h3>${evs.map(evRow).join('')||'<div class="empty">No shows this week</div>'}<h3>Champions</h3>`;
+ ${syncCard()}<h3>This week</h3>${evs.map(evRow).join('')||'<div class="empty">No shows this week</div>'}<h3>Champions</h3>`;
  h+=PROMOS.map(p=>`<div class="card"><div class="ttl" style="color:${p.color};margin-bottom:6px">${esc(p.name)}</div>${S.titles.filter(t=>t.promo===p.id).map(t=>`<div class="row sm" style="padding:3px 0" data-act="openTitle" data-id="${t.id}"><span class="grow mute ell">${tIcon(t)} ${esc(short(t.name))}</span><b class="ell" style="max-width:55%">${esc(holderLabel(t))}</b></div>`).join('')||'<div class="sm mute">No titles yet</div>'}</div>`).join('');
  h+=`<h3>Headlines</h3>${S.news.slice(0,25).map(newsRow).join('')}`;
  return h;
@@ -1962,6 +1988,8 @@ const ACT={
  tab:d=>{UI.tab=d.t;render();window.scrollTo(0,0)},
  close:()=>closeSheet(),
  advance:()=>advanceWeek(),
+ syncDone:d=>{syncAck(d.k,d.id);refresh()},
+ syncAll:()=>{if(!confirm('Mark every change as done in 2K?'))return;S.sync=syncSnap();refresh()},
  settings:()=>openSheet({k:'settings'}),
  pf:d=>{UI.f=d.v;render()},cf:d=>{UI.cf=d.v;render()},rv:d=>{UI.rv=d.v;render()},past:()=>{UI.past=!UI.past;render()},
  openEvent:d=>openSheet({k:'event',id:d.id}),
