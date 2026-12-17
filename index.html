@@ -463,7 +463,7 @@ const ARCH={
  wantsout:{n:'Wants Out',w:3,
   open:['{A} says they\'re "done with this company" and teases jumping to {P}. {B} calls them a traitor.'],
   mid:['{A} shows up wearing {P} merch.','{B} says {A} should leave — after {PPV}.'],
-  setup:c=>{const pool=freePool(c.promo,c.brand).filter(w=>w.contract.exp-S.week<=16||w.morale<55);if(!pool.length)return null;const a=pick(pool),b=rivalFor(a,freePool(c.promo,c.brand,a.g));const op=PROMOS.filter(p=>p.id!==c.promo);return b&&{sides:[[a.id],[b.id]],otherP:op.length?pick(op).name:'the competition',name:`${a.name} Wants Out`}}},
+  setup:c=>{const pool=freePool(c.promo,c.brand).filter(w=>!locked(w)&&(w.contract.exp-S.week<=16||w.morale<55));if(!pool.length)return null;const a=pick(pool),b=rivalFor(a,freePool(c.promo,c.brand,a.g));const op=PROMOS.filter(p=>p.id!==c.promo);return b&&{sides:[[a.id],[b.id]],otherP:op.length?pick(op).name:'the competition',name:`${a.name} Wants Out`}}},
  champvchamp:{n:'Champion vs Champion',w:3,
   open:['Champion vs. champion: {A} and {B} argue over who\'s the real top dog.'],
   mid:['{A} and {B} each hold up their titles from opposite sides of the stage.','{A} invades {B}\'s show to make a statement.'],
@@ -520,6 +520,12 @@ const byDay=(a,b)=>a.week-b.week||a.day-b.day||(a.type==='ppv')-(b.type==='ppv')
 // tag teams that travel together between promotions
 function unitTeam(w){return S.teams.find(t=>t.together!==false&&t.members.includes(w.id)&&t.members.every(i=>W(i)&&W(i).promo===w.promo))||null}
 function unitOf(w){const t=unitTeam(w);return t?t.members.slice():[w.id]}
+// same wrestler, different version (Undertaker '98 / Undertaker). Different names = different wrestlers (Razor Ramon / Scott Hall).
+const pKey=n=>n.replace(/\s*'\d\d\b/g,'').replace(/\s*\(.*?\)/g,'').replace(/\s+(Jr|Sr)\.?(?=\s|$)/g,'').trim().toLowerCase();
+function twins(w){const k=pKey(w.name);return S.wrestlers.filter(x=>x!==w&&pKey(x.name)===k)}
+const locked=w=>twins(w).length>0;
+const unitLocked=u=>u.some(i=>locked(W(i)));
+const clashAt=(u,promo)=>u.some(i=>twins(W(i)).some(x=>x.promo===promo));
 const unitName=u=>u.length>1?(teamFor(u)?.name||u.map(i=>W(i).name).join(' & ')):W(u[0]).name;
 function syncTeam(t){if(!teamPromo(t))return;const ms=t.members.map(W);if(t.together===false)return;const exp=Math.max(...ms.map(w=>w.contract.exp));const br=ms[0].brand;ms.forEach(w=>{w.contract.exp=exp;w.brand=br})}
 
@@ -1270,10 +1276,10 @@ function weekly(){
   const u=unitOf(w),left=Math.min(...u.map(i=>W(i).contract.exp))-S.week,nm=unitName(u),pn=P(w.promo).name,mor=avg(u.map(i=>W(i).morale));
   u.forEach(i=>done.add(i));
   if(left===6&&S.modes[w.promo]==='user')news(`${nm}'s ${pn} deal${u.length>1?'s expire':' expires'} in 6 weeks.`,w.promo,'c');
-  if(left===4&&mor<45)news(`Rumor: ${nm} ${u.length>1?'are':'is'} unhappy in ${pn} and expected to test free agency.`,w.promo,'c');
+  if(left===4&&mor<45&&!unitLocked(u))news(`Rumor: ${nm} ${u.length>1?'are':'is'} unhappy in ${pn} and expected to test free agency.`,w.promo,'c');
   if(left<=0){
    const user=S.modes[w.promo]==='user',auto=!user||S.settings.autoRenew!==false;
-   if(auto&&Math.random()<(user?.5:.35)+mor/180&&payroll(w.promo)<S.budget[w.promo]){
+   if(unitLocked(u)||auto&&Math.random()<(user?.5:.35)+mor/180&&payroll(w.promo)<S.budget[w.promo]){
     const len=pick([52,104,156]);u.forEach(i=>{const x=W(i);x.contract={salary:Math.round(value(x)*rnd(.9,1.2)/10)*10,exp:S.week+len}});news(`${nm} re-sign${u.length>1?'':'s'} with ${pn} (${len/52} yr).`,w.promo,'c');
    }else{const p=w.promo;news(`${nm}'s ${P(p).name} contract${u.length>1?'s have':' has'} expired — now free agent${u.length>1?'s':''}.`,p,'c');u.forEach(i=>leave(W(i),'Contract expired'))}
   }
@@ -1283,10 +1289,10 @@ function weekly(){
  S.wrestlers.forEach(w=>{if(w.promo||seen.has(w.id))return;const u=unitOf(w);u.forEach(i=>seen.add(i));if(u.every(i=>W(i).noComp<=0))units.push(u)});
  PROMOS.filter(p=>S.modes[p.id]==='ai').forEach(p=>{
   let room=S.budget[p.id]-payroll(p.id);
-  units.forEach(u=>{if(!canWrestle(W(u[0])))return;const v=sum(u.map(i=>value(W(i))));if(room>v*.8&&Math.random()<.2+needScore(p.id,W(u[0]).g)){const sal=Math.round(v*rnd(.85,1.25)/10)*10;S.bids.push({wid:u[0],wids:u,promo:p.id,salary:sal,len:pick([52,104,156]),ai:true});room-=sal*.5}});
+  units.forEach(u=>{if(!canWrestle(W(u[0]))||clashAt(u,p.id))return;const v=sum(u.map(i=>value(W(i))));if(room>v*.8&&Math.random()<.2+needScore(p.id,W(u[0]).g)){const sal=Math.round(v*rnd(.85,1.25)/10)*10;S.bids.push({wid:u[0],wids:u,promo:p.id,salary:sal,len:pick([52,104,156]),ai:true});room-=sal*.5}});
  });
  units.forEach(u=>{
-  const lead=W(u[0]),bids=S.bids.filter(b=>(b.wids||[b.wid]).includes(u[0]));
+  const lead=W(u[0]),bids=S.bids.filter(b=>(b.wids||[b.wid]).includes(u[0])&&!clashAt(u,b.promo));
   u.forEach(i=>W(i).interest=bids.filter(b=>b.ai).length);
   if(!bids.length||(lead.faWeeks<1&&Math.random()<.4)){u.forEach(i=>W(i).faWeeks++);return}
   const a=sum(u.map(i=>ask(W(i)))),mor=avg(u.map(i=>W(i).morale));
@@ -1725,7 +1731,7 @@ const SHEETS={
   return sheetHead(esc(w.name),w.promo?`${esc(P(w.promo).name)} · ${esc(brandName(w.brand))} · ${w.g==='M'?"Men's":"Women's"}`:'Free agent')+
   `<div class="card"><div class="grid2 sm"><div>Record <b>${w.w}-${w.l}</b>${w.streak>=3?` · ${w.streak} straight`:''}</div><div>Momentum <b>${momArrow(w.mom)} ${Math.round(w.mom)}</b></div><div>Morale <b>${Math.round(w.morale)}</b></div><div>Status <b>${w.status==='injured'?(w.away?'Away':'Injured')+' ('+w.inj+'w)':'Active'}</b></div></div>
   <div class="sm mute" style="margin-top:8px">${w.promo?`Contract: ${fmtM(w.contract.salary)}/yr · ends ${fmtD(dateOf(w.contract.exp))} (${w.contract.exp-S.week}w)`:`Asking ${fmtM(ask(w))}/yr${w.noComp>0?' · no-compete '+w.noComp+'w':''}`}</div>
-  ${u.length>1?`<div class="sm" style="margin-top:6px">Moves and negotiates with ${esc(unitName(u))}</div>`:''}
+  ${u.length>1?`<div class="sm" style="margin-top:6px">Moves and negotiates with ${esc(unitName(u))}</div>`:''}${locked(w)?`<div class="sm" style="margin-top:6px">🔒 Locked to ${esc(P(w.promo)?.name||'their promotion')}: always re-signs. Other version: ${twins(w).map(x=>esc(x.name)+' ('+esc(P(x.promo)?.name||'free agent')+')').join(', ')}</div>`:''}
   ${ch.length?`<div class="sm belt" style="margin-top:6px">${ch.map(t=>tIcon(t)+' '+esc(t.name)).join(', ')}</div>`:''}${tms.length?`<div class="sm" style="margin-top:6px">Teams: ${tms.map(t=>esc(t.name)).join(', ')}</div>`:''}${sts.length?`<div class="sm" style="margin-top:6px">Storylines: ${sts.map(s=>esc(s.name)).join(', ')}</div>`:''}</div>
   <div class="btns">${mine?`<button class="btn p s" data-act="offer" data-id="${w.id}">Re-sign${u.length>1?' team':''}</button>`:''}${!w.promo&&userPromos().length?`<button class="btn p s" data-act="bid" data-id="${w.id}">Bid${u.length>1?' on team':''}</button>`:''}${w.promo?'<button class="btn s" data-act="release">Release</button>':''}${w.promo&&u.length>1?'<button class="btn s" data-act="releaseTeam">Release team</button>':''}<button class="btn s" data-act="injure">${w.status==='injured'?'Clear injury':'Injure'}</button><button class="btn s" data-act="turn">Turn ${w.align==='F'?'heel':'face'}</button></div>
   <h3>Edit</h3>${wFields(w)}
@@ -2072,7 +2078,7 @@ const ACT={
  },
  doBid:()=>{
   const w=W(UI.sheet.id),u=unitOf(w);
-  S.bids=S.bids.filter(b=>!(!b.ai&&(b.wids||[b.wid]).includes(u[0])));S.bids.push({wid:u[0],wids:u,promo:val('oPromo'),salary:+val('oSal'),len:+val('oLen'),ai:false});
+  if(clashAt(u,val('oPromo'))){const x=u.flatMap(i=>twins(W(i))).find(x=>x.promo===val('oPromo'));return toast(`${x.name} is already in ${P(val('oPromo')).name}`)}S.bids=S.bids.filter(b=>!(!b.ai&&(b.wids||[b.wid]).includes(u[0])));S.bids.push({wid:u[0],wids:u,promo:val('oPromo'),salary:+val('oSal'),len:+val('oLen'),ai:false});
   closeSheet();refresh();toast('Bid submitted — decision when you advance the week');
  },
  // teams
