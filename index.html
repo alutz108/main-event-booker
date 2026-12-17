@@ -463,7 +463,7 @@ const ARCH={
  wantsout:{n:'Wants Out',w:3,
   open:['{A} says they\'re "done with this company" and teases jumping to {P}. {B} calls them a traitor.'],
   mid:['{A} shows up wearing {P} merch.','{B} says {A} should leave — after {PPV}.'],
-  setup:c=>{const pool=freePool(c.promo,c.brand).filter(w=>!locked(w)&&!isMajor(w)&&(w.contract.exp-S.week<=16||w.morale<55));if(!pool.length)return null;const a=pick(pool),b=rivalFor(a,freePool(c.promo,c.brand,a.g));const op=PROMOS.filter(p=>p.id!==c.promo);return b&&{sides:[[a.id],[b.id]],otherP:op.length?pick(op).name:'the competition',name:`${a.name} Wants Out`}}},
+  setup:c=>{const pool=freePool(c.promo,c.brand).filter(w=>!locked(w)&&(w.contract.exp-S.week<=16||w.morale<55));if(!pool.length)return null;const a=pick(pool),b=rivalFor(a,freePool(c.promo,c.brand,a.g));const op=PROMOS.filter(p=>p.id!==c.promo);return b&&{sides:[[a.id],[b.id]],otherP:op.length?pick(op).name:'the competition',name:`${a.name} Wants Out`}}},
  champvchamp:{n:'Champion vs Champion',w:3,
   open:['Champion vs. champion: {A} and {B} argue over who\'s the real top dog.'],
   mid:['{A} and {B} each hold up their titles from opposite sides of the stage.','{A} invades {B}\'s show to make a statement.'],
@@ -525,9 +525,9 @@ const pKey=n=>n.replace(/\s*'\d\d\b/g,'').replace(/\s*\(.*?\)/g,'').replace(/\s+
 function twins(w){const k=pKey(w.name);return S.wrestlers.filter(x=>x!==w&&pKey(x.name)===k)}
 const locked=w=>twins(w).length>0;
 const unitLocked=u=>u.some(i=>locked(W(i)));
-// major stars: world champ, World division, or a top-8 star in their promotion. They always re-sign.
+// major stars: world champ, World division, or a top-8 star in their promotion.
 function isMajor(w){if(!w||!w.promo)return false;if(champTitles(w.id).some(t=>t.tier===1))return true;const d=TI(w.div);if(d&&d.tier===1)return true;return S.wrestlers.filter(x=>x.promo===w.promo&&x.g===w.g&&x.status!=='retired').sort((a,b)=>star(b)-star(a)).indexOf(w)<8}
-const unitKeep=u=>unitLocked(u)||u.some(i=>isMajor(W(i)));
+const unitKeep=u=>unitLocked(u);
 const rankIn=(w,pid)=>S.wrestlers.filter(x=>x.promo===pid&&x.g===w.g&&star(x)>star(w)).length;
 const clashAt=(u,promo)=>u.some(i=>twins(W(i)).some(x=>x.promo===promo));
 const unitName=u=>u.length>1?(teamFor(u)?.name||u.map(i=>W(i).name).join(' & ')):W(u[0]).name;
